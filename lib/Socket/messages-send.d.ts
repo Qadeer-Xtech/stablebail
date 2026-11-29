@@ -27,6 +27,8 @@ export type StatusMentionDeps = {
  * relay hota hai, ~1500ms pacing ke sath. Deps inject kiye jate hain taake socket
  * factory aur unit tests dono isi implementation ko istemal kar saken.
  */
+/** Preset WhatsApp chat theme ids for use with setChatTheme / the chatTheme message content. */
+export declare const CHAT_THEMES: string[];
 export declare const sendStatusMentionImpl: (deps: StatusMentionDeps, jidList: string[], content: AnyMessageContent, options?: MiscMessageGenerationOptions & {
     delayMs?: number;
 }) => Promise<WAMessage>;
@@ -37,7 +39,7 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
     };
     issuePrivacyTokens: (jids: string[], timestamp?: number) => Promise<any>;
     assertSessions: (jids: string[], force?: boolean) => Promise<boolean>;
-    relayMessage: (jid: string, message: proto.IMessage, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, statusJidList }: MessageRelayOptions) => Promise<string>;
+    relayMessage: (jid: string, message: proto.IMessage, { messageId: msgId, participant, participants: retryParticipants, isSecret, protected: protectedSend, me: meOnly, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, statusJidList }: MessageRelayOptions) => Promise<string>;
     sendReceipt: (jid: string, participant: string | undefined, messageIds: string[], type: MessageReceiptType) => Promise<void>;
     sendReceipts: (keys: WAMessageKey[], type: MessageReceiptType) => Promise<void>;
     readMessages: (keys: WAMessageKey[]) => Promise<void>;
@@ -57,11 +59,17 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
     })[]>;
     messageRetryManager: MessageRetryManager | null;
     updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
+    setChatTheme: (jid: string, theme: string | proto.Message.IChatThemeSetting, options?: MessageRelayOptions) => Promise<string>;
+    setChatThemeColor: (jid: string, colorOptions?: {
+        colorLight?: string;
+        colorDark?: string;
+        isDoodleEnabled?: boolean;
+    }, options?: MessageRelayOptions) => Promise<string>;
     updateMediaMessage: (message: WAMessage) => Promise<WAMessage>;
     sendStatusMention: (jidList: string[], content: AnyMessageContent, options?: MiscMessageGenerationOptions & {
         delayMs?: number;
     }) => Promise<WAMessage>;
-    sendMessage: (jid: string, content: AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    sendMessage: (jid: string, content: AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<any>;
     newsletterCreate: (name: string, description?: string) => Promise<import("../Types/index.js").NewsletterMetadata>;
     newsletterUpdate: (jid: string, updates: import("../Types/index.js").NewsletterUpdate) => Promise<unknown>;
     newsletterSubscribers: (jid: string) => Promise<{

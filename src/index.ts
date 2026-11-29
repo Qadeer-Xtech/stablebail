@@ -10,6 +10,7 @@ export * from './WAUSync/index'
 
 export type WASocket = ReturnType<typeof makeWASocket>
 export { makeWASocket }
+export { CHAT_THEMES } from './Socket/messages-send'
 export default makeWASocket
 
 export * from './Store/make-in-memory-store'

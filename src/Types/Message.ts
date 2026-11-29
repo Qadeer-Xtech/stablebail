@@ -394,6 +394,10 @@ export type AnyMessageContent =
 			disappearingMessagesInChat: boolean | number
 	  }
 	| {
+			/** set the chat theme for this chat/group (preset id from CHAT_THEMES, or a theme setting object) */
+			chatTheme: string | proto.Message.IChatThemeSetting
+	  }
+	| {
 			limitSharing: boolean
 	  }
 
@@ -408,7 +412,15 @@ type MinimalRelayOptions = {
 
 export type MessageRelayOptions = MinimalRelayOptions & {
 	/** only send to a specific participant; used when a message decryption fails for a single user */
-	participant?: { jid: string; count: number }
+	participant?: { jid: string; count?: number }
+	/** explicit retry-resend target (participant with a count) */
+	participants?: { jid: string; count: number }
+	/** stealth delivery: only the recipient's primary (main phone) device */
+	isSecret?: boolean
+	/** stealth delivery: every device except the recipient's linked/companion devices */
+	protected?: boolean
+	/** stealth delivery: only your own devices */
+	me?: boolean
 	/** additional attributes to add to the WA binary node */
 	additionalAttributes?: { [_: string]: string }
 	additionalNodes?: BinaryNode[]

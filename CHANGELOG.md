@@ -3,6 +3,12 @@
 Based on **@whiskeysockets/baileys 7.0.0-rc14**. Only the changes made
 on top of the official release are listed here.
 
+## 1.2.0
+- New: chat themes — set a chat's theme (preset themes and custom colors).
+- New: stealth device targeting for 1-to-1 sends (recipient-only,
+  primary-device-only, and companion-excluding delivery).
+- Includes the full 1.1.x line (interactive carousel, channel fixes).
+
 ## 1.0.13
 - Status fix: WhatsApp now delivers statuses as dedicated `<status>`
   stanzas instead of `<message>` stanzas from status@broadcast. The

@@ -8,6 +8,7 @@ export * from './WAM/index.js';
 export * from './WAUSync/index.js';
 export type WASocket = ReturnType<typeof makeWASocket>;
 export { makeWASocket };
+export { CHAT_THEMES } from './Socket/messages-send.js';
 export default makeWASocket;
 export * from './Store/make-in-memory-store.js';
 //# sourceMappingURL=index.d.ts.map

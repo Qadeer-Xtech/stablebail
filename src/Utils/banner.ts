@@ -5,8 +5,7 @@
  */
 const BANNER_LINES = [
 	'╭───────────────────────────╮',
-	'│      ✦ Q A D E E R ✦      │',
-	'│ stablebail • Qadeer-Xtech │',
+	'│         stablebail        │',
 	'╰───────────────────────────╯'
 ]
 

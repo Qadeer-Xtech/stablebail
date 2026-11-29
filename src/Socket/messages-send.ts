@@ -95,6 +95,19 @@ export type StatusMentionDeps = {
  * relay hota hai, ~1500ms pacing ke sath. Deps inject kiye jate hain taake socket
  * factory aur unit tests dono isi implementation ko istemal kar saken.
  */
+/** Preset WhatsApp chat theme ids for use with setChatTheme / the chatTheme message content. */
+export const CHAT_THEMES = [
+	'Default-Blue@Minimal',
+	'Default-Blue@Tonal@Minimal',
+	'Emerald@Minimal',
+	'Emerald@Tonal@Minimal',
+	'Pink@Minimal',
+	'Red@Minimal',
+	'Royal-Blue@Minimal',
+	'Tyrian-Purple@Minimal',
+	'WhatsApp-Green@Minimal'
+]
+
 export const sendStatusMentionImpl = async (deps: StatusMentionDeps, jidList: string[], content: AnyMessageContent, options: MiscMessageGenerationOptions & { delayMs?: number } = {}) => {
 	const { logger, config, userJid, waUploadToServer, relayMessage, groupMetadata, cachedGroupMetadata, upsertMessage, messageMutex } = deps
 	const { delayMs = 1500 } = options
@@ -577,6 +590,76 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		)
 	}
 
+	/**
+	 * Set a chat theme (preset colour scheme) for a chat or group.
+	 * Sends the official CHAT_THEME_SETTING protocol message.
+	 */
+	const setChatTheme = async (
+		jid: string,
+		theme: string | proto.Message.IChatThemeSetting,
+		options: MessageRelayOptions = {}
+	) => {
+		const themeSetting: proto.Message.IChatThemeSetting =
+			typeof theme === 'string'
+				? { colorSchemeId: theme }
+				: theme.colorSchemeId || theme.solidColor
+					? theme
+					: { colorSchemeId: (theme as any)?.theme || (theme as any)?.id || 'Default-Blue@Minimal' }
+		return relayMessage(
+			jid,
+			{
+				protocolMessage: {
+					type: proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING,
+					chatThemeSetting: {
+						settingTimestampMs: Date.now(),
+						...themeSetting
+					}
+				}
+			},
+			{
+				...options,
+				additionalAttributes: {
+					type: 'media',
+					...(options.additionalAttributes || {})
+				}
+			}
+		)
+	}
+
+	/**
+	 * Set a custom solid-colour chat theme. Colours are ARGB hex strings
+	 * (e.g. 'FFFF0000' for solid red).
+	 */
+	const setChatThemeColor = async (
+		jid: string,
+		colorOptions: { colorLight?: string; colorDark?: string; isDoodleEnabled?: boolean } = {},
+		options: MessageRelayOptions = {}
+	) => {
+		return relayMessage(
+			jid,
+			{
+				protocolMessage: {
+					type: proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING,
+					chatThemeSetting: {
+						settingTimestampMs: Date.now(),
+						solidColor: {
+							colorLight: colorOptions.colorLight ?? 'FFFF0000',
+							colorDark: colorOptions.colorDark ?? 'FFFF0000',
+							isDoodleEnabled: colorOptions.isDoodleEnabled ?? false
+						}
+					}
+				}
+			},
+			{
+				...options,
+				additionalAttributes: {
+					type: 'media',
+					...(options.additionalAttributes || {})
+				}
+			}
+		)
+	}
+
 	const assertSessions = async (jids: string[], force?: boolean) => {
 		let didFetchNewSession = false
 		const uniqueJids = [...new Set(jids)]
@@ -754,6 +837,10 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		{
 			messageId: msgId,
 			participant,
+			participants: retryParticipants,
+			isSecret,
+			protected: protectedSend,
+			me: meOnly,
 			additionalAttributes,
 			additionalNodes,
 			useUserDevicesCache,
@@ -763,7 +850,10 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 	) => {
 		const meId = assertMeId(authState.creds)
 		const meLid = authState.creds.me?.lid
-		const isRetryResend = Boolean(participant?.jid)
+		const retryTarget: { jid: string; count: number } | undefined =
+			retryParticipants || (participant?.count != null ? (participant as { jid: string; count: number }) : undefined)
+		const isRetryResend = Boolean(retryTarget?.jid)
+		const isRecipientOnly = Boolean(participant?.jid && participant?.count == null)
 		let shouldIncludeDeviceIdentity = isRetryResend
 		const statusJid = 'status@broadcast'
 
@@ -773,6 +863,7 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		const isLid = server === 'lid'
 		const isNewsletter = server === 'newsletter'
 		const isGroupOrStatus = isGroup || isStatus
+		const stealthTargeting = (isRecipientOnly || !!isSecret || !!protectedSend || !!meOnly) && !isGroup && !isStatus
 		const finalJid = jid
 
 		msgId = msgId || generateMessageIDV2(meId)
@@ -795,12 +886,14 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 
 		const extraAttrs: BinaryNodeAttributes = {}
 
-		if (participant && !isGroup && !isStatus) {
+		if ((participant || isSecret || protectedSend || meOnly) && !isGroup && !isStatus) {
 			additionalAttributes = { ...additionalAttributes, device_fanout: 'false' }
 		}
 
 		await authState.keys.transaction(async () => {
-			const mediaType = getMediaType(message)
+			const isChatThemeMessage =
+				message.protocolMessage?.type === proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING
+			const mediaType = isChatThemeMessage ? 'chat_theme' : getMediaType(message)
 			if (mediaType) {
 				extraAttrs['mediatype'] = mediaType
 			}
@@ -1016,6 +1109,14 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 					// Check if this is our device (could match either PN or LID user)
 					const isMe = user === mePnUser || user === meLidUser
 
+					if (stealthTargeting) {
+						const hasDevice = jid.includes(':')
+						if (isRecipientOnly && isMe) continue
+						if (isSecret && !(!isMe && !hasDevice)) continue
+						if (protectedSend && !isMe && hasDevice) continue
+						if (meOnly && !isMe) continue
+					}
+
 					if (isMe) {
 						meRecipients.push(jid)
 					} else {
@@ -1046,8 +1147,8 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 			}
 
 			if (isRetryResend) {
-				const isParticipantLid = isLidUser(participant!.jid)
-				const isMe = areJidsSameUser(participant!.jid, isParticipantLid ? meLid : meId)
+				const isParticipantLid = isLidUser(retryTarget!.jid)
+				const isMe = areJidsSameUser(retryTarget!.jid, isParticipantLid ? meLid : meId)
 
 				let messageToSend = message
 				if (isGroupOrStatus) {
@@ -1086,11 +1187,11 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 						})
 					: encodeWAMessage(messageToSend)
 
-				await assertSessions([participant!.jid])
+				await assertSessions([retryTarget!.jid])
 
 				const { type, ciphertext: encryptedContent } = await signalRepository.encryptMessage({
 					data: encodedMessageToSend,
-					jid: participant!.jid
+					jid: retryTarget!.jid
 				})
 
 				binaryNodeContent.push({
@@ -1098,7 +1199,7 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 					attrs: {
 						v: '2',
 						type,
-						count: participant!.count.toString()
+						count: retryTarget!.count.toString()
 					},
 					content: encryptedContent
 				})
@@ -1134,15 +1235,15 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 			// if the participant to send to is explicitly specified (generally retry recp)
 			// ensure the message is only sent to that person
 			// if a retry receipt is sent to everyone -- it'll fail decryption for everyone else who received the msg
-			if (participant) {
+			if (isRetryResend && retryTarget) {
 				if (isJidGroup(destinationJid)) {
 					stanza.attrs.to = destinationJid
-					stanza.attrs.participant = participant.jid
-				} else if (areJidsSameUser(participant.jid, meId)) {
-					stanza.attrs.to = participant.jid
+					stanza.attrs.participant = retryTarget.jid
+				} else if (areJidsSameUser(retryTarget.jid, meId)) {
+					stanza.attrs.to = retryTarget.jid
 					stanza.attrs.recipient = destinationJid
 				} else {
-					stanza.attrs.to = participant.jid
+					stanza.attrs.to = retryTarget.jid
 				}
 			} else {
 				stanza.attrs.to = destinationJid
@@ -1423,6 +1524,8 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		getUSyncDevices,
 		messageRetryManager,
 		updateMemberLabel,
+		setChatTheme,
+		setChatThemeColor,
 		updateMediaMessage: async (message: WAMessage) => {
 			const content = assertMediaContent(message.message)
 			const mediaKey = content.mediaKey!
@@ -1485,6 +1588,9 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		},
 		sendMessage: async (jid: string, content: AnyMessageContent, options: MiscMessageGenerationOptions = {}) => {
 			const userJid = authState.creds.me!.id
+			if (typeof content === 'object' && 'chatTheme' in content && content.chatTheme) {
+				return setChatTheme(jid, content.chatTheme, options) as any
+			}
 			if (
 				typeof content === 'object' &&
 				'disappearingMessagesInChat' in content &&

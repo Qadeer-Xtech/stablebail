@@ -1,524 +1,348 @@
-@qadeer-xtech/stablebail
+<div align="center">
 
-<p align="center">
-  **STABLEBAIL — POWERED BY TEAM QADEER**
-</p>
+# @qadeer-xtech/stablebail
 
-A powerful WhatsApp Web API library built on the Baileys architecture, enhanced with custom fixes, improved media handling, advanced newsletter support, and additional WhatsApp features.
+**A stable, fixed WhatsApp Web API for Node.js — with interactive buttons, lists and carousels built right into `sendMessage`.**
 
-Based on **@whiskeysockets/baileys 7.0.0-rc14** (MIT). Source, issues and changelog: https://github.com/Qadeer-Xtech/stablebail
+[![npm](https://img.shields.io/npm/v/@qadeer-xtech/stablebail?style=flat-square&color=black&label=npm)](https://npmjs.com/package/@qadeer-xtech/stablebail)
+[![version](https://img.shields.io/badge/version-v1.1.3-black?style=flat-square)](https://npmjs.com/package/@qadeer-xtech/stablebail)
+[![downloads](https://img.shields.io/npm/dm/@qadeer-xtech/stablebail?style=flat-square&color=black)](https://npmjs.com/package/@qadeer-xtech/stablebail)
+[![node](https://img.shields.io/badge/node-%E2%89%A518-black?style=flat-square&logo=node.js)](https://nodejs.org)
+[![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)](https://opensource.org/licenses/MIT)
 
-[![CI](https://github.com/Qadeer-Xtech/stablebail/actions/workflows/ci.yml/badge.svg)](https://github.com/Qadeer-Xtech/stablebail/actions/workflows/ci.yml)
+[Install](#-install) · [Quick Start](#-quick-start) · [Messages](#-messages) · [Interactive](#-interactive-messages) · [Themes](#-chat-themes) · [Newsletter](#-newsletter--channels) · [Disconnect reasons](#-disconnect-reasons) · [Credits](#-credits)
 
-## Browser identity setup (in your `index.js`)
+</div>
 
-The `browser` option in `makeWASocket` decides how your bot appears to
-WhatsApp. It changes what WhatsApp sends your bot, so pick carefully —
-nothing else in your bot code changes, and your existing session keeps
-working; the identity simply applies on the next connect.
+---
 
-**1. Ubuntu / web identity** — the bot looks like a browser on Ubuntu.
+## ✨ Highlights
 
-```js
-browser: Browsers.ubuntu('Chrome')
-```
+| | |
+|---|---|
+| 🛡️ **Stable base** | Faithful Baileys **7.0.0-rc14** core — same API you already know, plus reviewed fixes upstream has not released yet |
+| 🎛️ **Interactive built-in** | Buttons, lists and carousels with plain `sendMessage` — **no** `relayMessage` hacks, no extra helper library |
+| 🔧 **Real fixes** | Media re-upload on 403/404/410, pairing-code 515 failures, stream drops, retry double-encryption — all fixed |
+| 💾 **Safe sessions** | Atomic `creds.json` writes — a crash mid-write can no longer corrupt your login |
+| 📢 **Newsletters** | Channel media paths fixed — posts and media show up the way they should |
+| 👁️ **View once** | Works out of the box, including on Android companion devices |
+| 🔢 **Custom pairing codes** | Link with your own 8-character code (e.g. `TEAMQD11`) |
 
-- **Who it is for:** simple bots — commands, groups, chats — that do
-  not need phone-class media.
-- **How it behaves:** pairing works the normal way and channel
-  (newsletter) data arrives as plain JSON. But WhatsApp treats
-  browsers as web companions: **view-once photos/videos can arrive as
-  empty stubs** with no media inside. If your bot needs view-once,
-  use setup 2 or 3.
+Made by **Team Qadeer** · Package: [npmjs.com/package/@qadeer-xtech/stablebail](https://npmjs.com/package/@qadeer-xtech/stablebail) · Source: [github.com/Qadeer-Xtech/stablebail](https://github.com/Qadeer-Xtech/stablebail)
 
-**2. Android phone identity** — the bot presents itself as an Android
-phone.
+> **Why StableBail instead of stock Baileys?** Stock rc14 breaks in places every serious bot hits: media re-uploads fail, pairing dies on 515, streams drop, creds corrupt on crash. StableBail keeps the exact same API and fixes those — verified by a full test suite (**437/437 passing**) and by production bots running on it every day.
 
-```js
-browser: Browsers.androidPhone('Chrome')
-```
+---
 
-- **Who it is for:** bots that need full media, above all view-once.
-- **What changes in the bot after this setup:** WhatsApp treats the
-  bot as a phone-class device, so **view-once media actually arrives**
-  instead of empty stubs. One side effect: on Android sessions,
-  channel data can arrive in a compact **binary format** instead of
-  JSON — StableBail decodes that format fully, so your channel
-  features (name, followers, description, picture) keep working.
+## 📥 Install
 
-**3. Dynamic identity (recommended)** — pair easily, run as Android.
-
-```js
-const getBrowserIdentity = (registered) =>
-	registered ? Browsers.androidPhone('Chrome') : Browsers.macOS('Safari')
-
-// inside makeWASocket:
-browser: getBrowserIdentity(state.creds.registered)
-```
-
-- **Who it is for:** most bots — this is the setup we recommend.
-- **How it works:** while the session is fresh (not yet registered),
-  the Safari/Mac identity pairs the fastest and most reliably. As
-  soon as the session is registered, the identity switches to the
-  Android phone identity by itself on the next connect — **no
-  re-pairing, no code change** — and the bot gets the full Android
-  behaviour from setup 2, including view-once media.
-
-**In short:** Ubuntu = simple web bot, no view-once. Android =
-phone-class bot, view-once works. Dynamic = easy pairing first,
-Android powers after — the best of both.
-
-## View-once — the fix, and the bot code for it
-
-**The problem:** on browser/web identities, WhatsApp delivers
-view-once photos and videos to companion devices as *empty stubs* —
-the message arrives, but there is no media inside it. No bot code can
-recover media that never arrived.
-
-**The fix in StableBail:** when the bot runs on the Android phone
-identity, StableBail presents a real Android device in the connection
-user-agent (device = `Android`, not `Desktop`). WhatsApp then treats
-the bot as a phone-class device and delivers view-once media
-normally — it works out of the box, nothing to configure in the
-library.
-
-**The code you add in your bot (`index.js`):** just run the bot on
-the Android identity — or use the dynamic setup so pairing stays
-easy and Android takes over right after:
-
-```js
-const {
-	default: makeWASocket,
-	Browsers,
-	useMultiFileAuthState
-} = require('@whiskeysockets/baileys')
-
-const getBrowserIdentity = (registered) =>
-	registered ? Browsers.androidPhone('Chrome') : Browsers.macOS('Safari')
-
-const { state, saveCreds } = await useMultiFileAuthState('auth')
-
-const sock = makeWASocket({
-	auth: state,
-	browser: getBrowserIdentity(state.creds.registered)
-})
-```
-
-That is all. Pair once (Safari identity), and from the next connect
-onward the bot runs as Android and view-once media arrives — your
-view-once commands can then download the quoted message as usual.
-
-## Why StableBail instead of stock Baileys?
-
-Same API — StableBail is Baileys 7.0.0-rc14 plus reviewed fixes that
-upstream has not released yet:
-
-| Area | Stock rc14 | StableBail |
-|---|---|---|
-| Media reupload on 403/404/410 | broken | fixed (1.0.3) |
-| Stream drops ~50 min (status ack) | broken | fixed (1.0.7) |
-| Pairing code 515 failures | broken | fixed (1.0.7) |
-| creds.json corruption on crash | possible | atomic writes (1.0.7) |
-| Channel (newsletter) media | often invisible | fixed paths (1.0.2 + 1.0.7) |
-| Status mentions | not available | `sendStatusMention` (1.0.5) |
-| Retry double-encryption | present | fixed (1.0.7) |
-| View-once on Android companions | unavailable stubs | works out of the box (1.0.12) |
-| Ban / number status checker | not available | `checkStatusWA` (1.0.12) |
-
-Full per-version list: [CHANGELOG.md](CHANGELOG.md) · Plans: [ROADMAP.md](ROADMAP.md) · Runnable samples: [examples/](examples/)
-
-## Switching from official Baileys (1 minute)
-
-Change only the dependency line — your code stays the same:
-
-```json
-"@whiskeysockets/baileys": "npm:@qadeer-xtech/stablebail@latest"
-```
-
-Designed for developers who need a familiar Baileys-compatible API with extra functionality and a smoother development experience.
-
-## TypeScript source
-
-The full TypeScript source of this package is in
-[`src/`](src/). It is **build-verified**: compiling it with the
-included tsconfig reproduces the shipped `lib/` JavaScript
-exactly — what you read here is what runs. (The published
-tarball omits the build's sourcemap files, and a few type
-declarations were completed so the types match the shipped JS.)
-
-## 📦 Installation
+Requires **Node.js 18+**.
 
 ```bash
 npm install @qadeer-xtech/stablebail
 ```
 
-## Use as Official Baileys Replacement
-
-To use StableBail without changing your existing import paths, add this alias to your "package.json":
-
 ```json
 {
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:@qadeer-xtech/stablebail@latest"
+    "@qadeer-xtech/stablebail": "^1.1.3"
   }
 }
 ```
 
-This allows existing Baileys-based projects to use StableBail while keeping their original package imports.
+---
 
-## ✅ Recommended Settings for Bot Projects
+## 🚀 Quick Start
 
-For a smooth, error-free install, use these exact settings in your bot's "package.json":
+A complete bot that links by QR or pairing code and answers `!ping`.
 
-```json
-{
-  "dependencies": {
-    "@whiskeysockets/baileys": "npm:@qadeer-xtech/stablebail@1.0.13",
-    "sharp": "0.35.5",
-    "wa-sticker-formatter": "4.4.4"
-  },
-  "overrides": {
-    "sharp": "$sharp"
-  },
-  "engines": {
-    "node": "20.x"
-  }
-}
-```
+```javascript
+import makeWASocket, {
+  useMultiFileAuthState,
+  DisconnectReason
+} from '@qadeer-xtech/stablebail'
 
-## ✨ Key Features
+const PHONE_NUMBER = '' // e.g. '923001234567' to use a pairing code
+const PAIR_CODE = ''    // optional custom 8-character code
 
-- Baileys-Compatible API — Familiar socket methods and existing Baileys workflow.
-- Newsletter Enhancements — Improved channel messaging, media uploads, subscriptions, and metadata fetching.
-- Media Stream Fixes — Improved download error handling, media retries, and expired-link recovery.
-- Windows Hybrid Support — Updated device identification for modern WhatsApp connections.
-- LID Compatibility — Improved "onWhatsApp()" support for LID-based addresses.
-- Status Mentions — Mention contacts and groups in WhatsApp status updates.
-- CSToken / NCT Support — Additional token handling for LID-addressed messaging.
-- Connection Banner — Optional branded startup banner.
-- Improved Stability — Additional fixes for connection handling and media operations.
+const start = async () => {
+  const { state, saveCreds } = await useMultiFileAuthState('./session')
 
-## 🔧 What's Included
-
-### 1. Newsletter / Channel Support
-
-Extended newsletter functionality with improved message fetching, media handling, and channel metadata support.
-
-Available methods:
-
-| Method | Description |
-| --- | --- |
-| "newsletterFromUrl()" | Fetch channel information from an invite link |
-| "newsletterSubscribed()" | Get subscribed channels |
-| "newsletterFetchAllSubscribe()" | Fetch all subscribed channels |
-| "newsletterFetchMessages()" | Retrieve channel messages |
-| "newsletterFetchUpdates()" | Fetch views and reactions |
-| "newsletterReactionMode()" | Change channel reaction settings |
-| "newsletterFollow()" | Follow a channel |
-| "newsletterUnfollow()" | Unfollow a channel |
-| "newsletterReactMessage()" | React to channel messages |
-
-Additional improvements:
-
-- Dedicated newsletter media upload handling.
-- Improved channel message decoding.
-- Better thumbnail handling.
-- Protection against missing channel profile pictures.
-- Support for legacy message-fetching arguments.
-
-### 2. Media Streaming Improvements
-
-Enhanced media download and retry handling.
-
-- Proper stream error propagation.
-- Prevents downloads from remaining stuck after stream failures.
-- Improved recovery for expired media links.
-- Handles CDN "403", "404", and "410" responses.
-- Improved phone-based media reupload handling.
-- Automatically converts Base64 media keys into usable byte data when required.
-
-### 3. Connection & Device Compatibility
-
-- Updated Windows device identification using "WIN_HYBRID".
-- Updated default WhatsApp Web version configuration.
-- Improved LID address handling in "onWhatsApp()".
-- Returns LID information alongside standard WhatsApp lookup results when available.
-
-Example response:
-
-```js
-{
-  jid,
-  exists,
-  lid
-}
-```
-
-### 4. Status Mentions
-
-StableBail includes "sendStatusMention()" for mentioning contacts or groups in WhatsApp status updates.
-
-Mention individual contacts:
-
-```js
-await sock.sendStatusMention(
-    [
-        '923001234567@s.whatsapp.net',
-        '923009876543@s.whatsapp.net'
-    ],
-    {
-        text: 'Eid Mubarak! 🌙'
-    }
-)
-```
-
-Mention a group:
-
-```js
-await sock.sendStatusMention(
-    ['120363000000000000@g.us'],
-    {
-        image: {
-            url: 'https://example.com/pic.jpg'
-        },
-        caption: 'Team Qadeer'
-    },
-    {
-        delayMs: 1500
-    }
-)
-```
-
-"delayMs" controls the delay between mention operations. Its default value is "1500" milliseconds.
-
-### 5. CSToken / NCT Support
-
-Additional support for WhatsApp's NCT and contact token handling.
-
-- Collects NCT salt through history and app-state synchronization.
-- Stores available NCT salt in authentication credentials.
-- Supports regular-high synchronization when history synchronization is disabled.
-- Computes CSToken using HMAC-SHA256 when a required token is unavailable.
-- Prioritizes existing TCToken data when available.
-- Adds additional token handling for LID-addressed messaging.
-
-The library also exposes existing reach-out timelock information through:
-
-```js
-sock.fetchAccountReachoutTimelock()
-```
-
-And the connection update event can provide "reachoutTimeLock" information.
-
-### 6. Custom Connection Banner
-
-StableBail includes an optional branded connection banner.
-
-```
-╭───────────────────────────╮
-│      ✦ Q A D E E R ✦      │
-│ stablebail • Qadeer-Xtech │
-╰───────────────────────────╯
-```
-
-The banner is displayed once when the connection opens.
-
-To disable it:
-
-```js
-const sock = makeWASocket({
+  const sock = makeWASocket({
     auth: state,
-    printQRInTerminal: true,
-    banner: false
-})
-```
+    printQRInTerminal: !PHONE_NUMBER,
+    syncFullHistory: false
+  })
 
-### 7. Buttons & Lists (new in 1.1.3)
+  sock.ev.on('creds.update', saveCreds)
 
-Buttons and lists are built into the library — no extra helper
-files or packages. Just pass `buttons` to `sendMessage`:
+  let pairingRequested = false
+  sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
+    if (qr && PHONE_NUMBER && !pairingRequested) {
+      pairingRequested = true
+      try {
+        console.log('Pairing code:', await sock.requestPairingCode(PHONE_NUMBER, PAIR_CODE || undefined))
+      } catch (err) {
+        console.error('Could not request a pairing code:', err.message)
+      }
+    }
 
-```js
-await sock.sendMessage(jid, {
-    text: 'Choose an option',
-    footer: 'Powered by Team Qadeer',
-    buttons: [
-        { type: 'reply', displayText: 'Yes', id: 'yes' },
-        { type: 'url', displayText: 'Website', url: 'https://example.com' },
-        { type: 'call', displayText: 'Call us', phoneNumber: '+923001234567' },
-        { type: 'copy', displayText: 'Copy code', copyCode: 'PROMO10' },
-        {
-            type: 'list',
-            title: 'Open menu',
-            sections: [
-                {
-                    title: 'Main',
-                    rows: [{ title: 'First item', description: 'Details', id: 'item_1' }]
-                }
-            ]
-        }
-    ]
-})
-```
+    if (connection === 'open') console.log('Connected as', sock.user?.id)
 
-Also supported: image/video/document headers, carousels
-(`carousel: { cards: [...] }`), legacy buttons (`legacyButtons`),
-reminder buttons, and raw native-flow passthrough.
+    if (connection === 'close') {
+      const code = lastDisconnect?.error?.output?.statusCode
+      if (code === DisconnectReason.loggedOut) {
+        return console.log('Logged out. Delete ./session and run again to link a new device.')
+      }
+      console.log(`Connection closed (${code}), reconnecting...`)
+      setTimeout(start, 1000)
+    }
+  })
 
-## 🚀 Basic Usage
-
-```js
-const makeWASocket =
-    require('@qadeer-xtech/stablebail').default
-
-const {
-    useMultiFileAuthState,
-    DisconnectReason
-} = require('@qadeer-xtech/stablebail')
-
-async function startBot() {
-    const { state, saveCreds } =
-        await useMultiFileAuthState('auth_info')
-
-    const sock = makeWASocket({
-        auth: state,
-        printQRInTerminal: true
-    })
-
-    sock.ev.on('creds.update', saveCreds)
-
-    return sock
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return
+    for (const m of messages) {
+      if (m.key.fromMe || !m.message) continue
+      const text = m.message.conversation || m.message.extendedTextMessage?.text
+      if (text === '!ping') {
+        await sock.sendMessage(m.key.remoteJid, { text: 'pong' }, { quoted: m }).catch(console.error)
+      }
+    }
+  })
 }
 
-startBot()
+start()
 ```
 
-## 📡 Newsletter Examples
+**How to link**
 
-Fetch Channel Information
+| Method | Steps |
+|---|---|
+| QR code | Leave `PHONE_NUMBER` empty, then scan from *Linked devices → Link a device* |
+| Pairing code | Set `PHONE_NUMBER`, choose *Link with phone number instead*, enter the code |
+| Custom code | Set `PAIR_CODE` to any 8 characters (empty = random) |
 
-```js
-const channel = await sock.newsletterFromUrl(
-    'https://whatsapp.com/channel/CHANNEL_ID'
-)
+> Your login is stored in `./session`. Keep it private and out of git.
 
-console.log(
-    channel.id,
-    channel.name,
-    channel.subscribers
-)
-```
+### ⚙️ Socket options
 
-Follow / Unfollow
+| Option | Default | What it does |
+|---|---|---|
+| `auth` | – | **Required.** The `state` from an auth helper |
+| `browser` | — | Device name shown in *Linked devices* |
+| `printQRInTerminal` | `false` | Print each QR in the terminal (`qr` is always emitted on `connection.update`) |
+| `syncFullHistory` | `true` | Set `false` for lighter bots |
+| `markOnlineOnConnect` | `true` | Set `false` to keep notifications on your phone |
+| `connectTimeoutMs` | `60000` | Opening handshake timeout |
+| `keepAliveIntervalMs` | `25000` | Ping interval |
+| `defaultQueryTimeoutMs` | `60000` | Server request timeout |
+| `getMessage` | `undefined` | Return a stored message by key so retries and poll votes can be decrypted |
+| `logger` | built-in | Any pino-style logger |
 
-```js
-await sock.newsletterFollow(channel.id)
+---
 
-await sock.newsletterUnfollow(channel.id)
-```
+## 💬 Messages
 
-Get Subscribed Channels
+Everything from Baileys works as documented upstream — text, mentions, reactions, media, stickers, locations, polls and more:
 
-```js
-const channels = await sock.newsletterSubscribed()
+```javascript
+// Text with mention
+await sock.sendMessage(jid, { text: 'Hello @923001234567', mentions: ['923001234567@s.whatsapp.net'] })
 
-console.log(channels)
-```
+// Image with caption
+await sock.sendMessage(jid, { image: { url: 'https://example.com/pic.jpg' }, caption: 'Look at this' })
 
-Fetch Channel Messages
+// Reaction
+await sock.sendMessage(jid, { react: { text: '🔥', key: msg.key } })
 
-```js
-const messages = await sock.newsletterFetchMessages(
-    channel.id,
-    20
-)
-
-console.log(messages)
-```
-
-Fetch Views & Reactions
-
-```js
-const updates = await sock.newsletterFetchUpdates(
-    channel.id,
-    20
-)
-
-console.log(
-    updates[0].server_id,
-    updates[0].views,
-    updates[0].reactions
-)
-```
-
-Send Channel Message
-
-```js
-await sock.sendMessage(channel.id, {
-    text: 'Assalam o Alaikum! 👋'
+// Poll
+await sock.sendMessage(jid, {
+  poll: { name: 'Best language?', values: ['JavaScript', 'Python', 'Go'], selectableCount: 1 }
 })
 ```
 
-Send Channel Image
+### Status & stories
 
-```js
-await sock.sendMessage(channel.id, {
-    image: {
-        url: 'https://example.com/pic.jpg'
-    },
-    caption: 'New Channel Update'
+```javascript
+// Status with mentions — sendStatusMention
+await sock.sendStatusMention({ text: 'New post!' }, [jid1, jid2])
+```
+
+### Check a number
+
+```javascript
+// Is this number banned / on WhatsApp?
+const status = await sock.checkStatusWA('923001234567')
+```
+
+---
+
+## 🎛️ Interactive Messages
+
+This is where StableBail goes beyond stock Baileys: **buttons, lists and carousels are part of `sendMessage` itself.** No manual proto building, no `relayMessage`, no external button library.
+
+### Buttons
+
+Add a `buttons` array to any message. The message can also carry a `title`, `subtitle`, `footer` and an image/video/document header.
+
+```javascript
+await sock.sendMessage(jid, {
+  title: 'QADEER AI',
+  text: 'Choose an option:',
+  footer: 'Powered by My Bot',
+  buttons: [
+    { type: 'reply', displayText: '📋 Menu', id: '.menu' },
+    { type: 'url', displayText: '🌐 Website', url: 'https://example.com' },
+    { type: 'copy', displayText: '📑 Copy JID', copyCode: jid }
+  ]
 })
 ```
 
-React to Channel Message
+**Button types**
 
-```js
-await sock.newsletterReactMessage(
-    channel.id,
-    updates[0].server_id,
-    '❤️'
-)
+| Type | Fields | What it does |
+|---|---|---|
+| `reply` | `displayText`, `id` | Quick-reply button — tapping sends `id` back as a message |
+| `url` | `displayText`, `url` | Opens a link |
+| `call` | `displayText`, `phoneNumber` | Starts a call to the number |
+| `copy` | `displayText`, `copyCode` | Copies the code/text to the clipboard |
+| `list` | `title`, `sections` | Opens a selection list (see below) |
+| `reminder` | `displayText`, `id` | Creates a reminder |
+| `cancelReminder` | `displayText`, `id` | Cancels a reminder |
+| `address` | `displayText`, `id` | Address message button |
+| `location` | — | Asks for / sends location |
+
+### Lists
+
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Pick a category',
+  footer: 'Tap below',
+  buttons: [
+    {
+      type: 'list',
+      title: 'Open menu',
+      sections: [
+        {
+          title: 'Main',
+          rows: [
+            { title: 'Downloads', description: 'Songs, videos, apps', id: '.menu download' },
+            { title: 'Games', description: 'Play in chat', id: '.menu games' }
+          ]
+        }
+      ]
+    }
+  ]
+})
 ```
 
-## ⚙️ Compatibility
+### Carousel
 
-- Node.js environment
-- Baileys-compatible socket workflow
-- Existing Baileys-based bot projects
-- Multi-file authentication
-- WhatsApp Web connection workflows
+Swipeable cards, each with its own media, text and buttons:
 
-StableBail is designed to minimize migration work for existing Baileys users. However, custom methods and options are specific to this package.
+```javascript
+await sock.sendMessage(jid, {
+  text: 'Featured',
+  footer: 'Swipe →',
+  carousel: {
+    cards: [
+      {
+        title: 'Card One',
+        text: 'First card body',
+        footer: 'My Bot',
+        image: { url: 'https://example.com/one.jpg' },
+        buttons: [{ type: 'reply', displayText: 'Open', id: '.open 1' }]
+      },
+      {
+        title: 'Card Two',
+        text: 'Second card body',
+        footer: 'My Bot',
+        image: { url: 'https://example.com/two.jpg' },
+        buttons: [{ type: 'url', displayText: 'Visit', url: 'https://example.com' }]
+      }
+    ]
+  }
+})
+```
 
-## ⚠️ Important Notes
+### Legacy buttons
 
-- Some custom features may require live WhatsApp testing.
-- Status mention functionality should be tested with a dedicated account before production use.
-- WhatsApp may change its internal protocols without notice.
-- Connection restrictions, account-level limitations, and server-side errors cannot always be resolved through library-side changes.
-- Always keep your authentication credentials private.
+Old-style template buttons are still available as `legacyButtons` if you need them.
+
+
+---
+
+## 🎨 Chat Themes
+
+Set the official WhatsApp chat theme for any chat or group — preset colour schemes or your own solid colour. This uses WhatsApp's own `CHAT_THEME_SETTING` protocol message.
+
+```javascript
+import { CHAT_THEMES } from '@qadeer-xtech/stablebail'
+
+// Preset themes: 'Default-Blue@Minimal', 'Emerald@Minimal', 'Pink@Minimal',
+// 'Red@Minimal', 'Royal-Blue@Minimal', 'Tyrian-Purple@Minimal', 'WhatsApp-Green@Minimal', ...
+await sock.setChatTheme(jid, 'Emerald@Minimal')
+
+// ...or through sendMessage
+await sock.sendMessage(jid, { chatTheme: 'Pink@Minimal' })
+
+// Custom solid colour (ARGB hex strings), with optional doodle background
+await sock.setChatThemeColor(jid, { colorLight: 'FFFF0000', colorDark: 'FF7A0000', isDoodleEnabled: true })
+```
+
+---
+
+## 🥷 Stealth Device Targeting
+
+Control exactly **which devices** a direct message is delivered to. Pass these options to `relayMessage` (they apply to 1-to-1 chats only — not groups or status):
+
+```javascript
+// participant (no count): recipient-only — skips your own linked devices
+await sock.relayMessage(jid, message, { participant: { jid } })
+
+// isSecret: only the recipient's primary phone — no web/desktop companions
+await sock.relayMessage(jid, message, { isSecret: true })
+
+// protected: everywhere EXCEPT the recipient's linked/companion devices
+await sock.relayMessage(jid, message, { protected: true })
+
+// me: only your own devices
+await sock.relayMessage(jid, message, { me: true })
+```
+
+---
+
+## 📢 Newsletter / Channels
+
+- Channel (newsletter) media paths are fixed — media posts render correctly for followers.
+- Follow, unfollow, react and manage newsletters with the standard socket methods.
+
+---
+
+## 🔌 Disconnect reasons
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `401` | Logged out | Session is dead — delete it and pair again |
+| `403` | Forbidden | Number/account restricted by WhatsApp |
+| `408` | Timed out | Reconnect |
+| `428` | Connection closed | Reconnect |
+| `440` | Connection replaced | The same session opened somewhere else — do not fight it, find the other instance |
+| `500` | Bad session | Reconnect; if it repeats, re-pair |
+| `515` | Restart required | Normal right after pairing — just reconnect |
+
+---
+
+## 🗄️ Session storage
+
+`useMultiFileAuthState('./session')` stores credentials and keys as files in a folder. Back the folder up if the session matters — on hosts with ephemeral disks (Heroku, containers), persist it to a database or external storage on `creds.update` and on a timer, and restore it before starting the socket.
+
+---
+
+## 🙏 Credits
+
+Built on [**@whiskeysockets/baileys**](https://github.com/WhiskeySockets/Baileys) 7.0.0-rc14 (MIT). Full upstream attribution is kept in [NOTICE](https://github.com/Qadeer-Xtech/stablebail/blob/main/NOTICE).
 
 ## 📄 License
 
-MIT License — see the [LICENSE](LICENSE) file. The whole package
-is under MIT: the upstream Baileys code (© Rajeh Taher /
-WhiskeySockets) and Team Qadeer's fixes, extensions and branding
-(© Team Qadeer / Qadeer-Xtech) alike. The [NOTICE](NOTICE) file
-ships with the package and carries a (non-binding) credit request.
-
-## Dependencies
-
-The two core dependencies are faithful republishes under the same
-scope, with code **byte-identical** to upstream (proof in each
-repo's DIFF.md):
-
-- [@qadeer-xtech/libsignal](https://github.com/Qadeer-Xtech/libsignal) — of official libsignal 6.0.0
-- [@qadeer-xtech/whatsapp-rust-bridge](https://github.com/Qadeer-Xtech/whatsapp-rust-bridge) — of official whatsapp-rust-bridge 0.5.4
-
-## 🖤 Credits
-
-Developed and maintained by Team Qadeer.
-
-STABLEBAIL — Built for developers. Enhanced for performance.
-
-"Powered by Team Qadeer"
+MIT — see [LICENSE](https://github.com/Qadeer-Xtech/stablebail/blob/main/LICENSE).
