@@ -43,6 +43,7 @@ export declare const NEWSLETTER_MEDIA_PATH_MAP: {
 };
 export declare const MEDIA_HKDF_KEY_MAPPING: {
     audio: string;
+    'chat-wallpaper-image': string;
     document: string;
     gif: string;
     image: string;

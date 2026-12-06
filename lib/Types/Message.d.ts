@@ -131,23 +131,28 @@ export type WANativeFlowButton = {
     type: 'reply';
     displayText: string;
     id: string;
+    icon?: string;
     params?: Record<string, unknown>;
 } | {
     type: 'url';
     displayText: string;
     url: string;
+    merchantUrl?: string;
     webviewInteraction?: boolean;
+    icon?: string;
     params?: Record<string, unknown>;
 } | {
     type: 'call';
     displayText: string;
     id?: string;
     phoneNumber?: string;
+    icon?: string;
     params?: Record<string, unknown>;
 } | {
     type: 'copy';
     displayText: string;
     copyCode: string;
+    icon?: string;
     params?: Record<string, unknown>;
 } | {
     type: 'reminder';
@@ -171,6 +176,38 @@ export type WANativeFlowButton = {
     type: 'list';
     title?: string;
     sections: WAListSection[];
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'flow';
+    displayText: string;
+    flowId: string;
+    /** flow session token; a random one is generated when omitted */
+    flowToken?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'catalog';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reviewAndPay';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reviewOrder';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'orderDetails';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'paymentStatus';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'transactionDetails';
+    displayText: string;
     params?: Record<string, unknown>;
 } | {
     name: string;

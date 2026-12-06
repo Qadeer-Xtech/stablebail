@@ -1,5 +1,5 @@
 import { Boom } from '@hapi/boom'
-import { randomBytes } from 'crypto'
+import { randomBytes, randomUUID } from 'crypto'
 import { promises as fs } from 'fs'
 import { type Transform } from 'stream'
 import { proto } from '../../WAProto/index.js'
@@ -406,11 +406,20 @@ export const buildNativeFlowButton = (btn: WANativeFlowButton): NativeFlowButton
 		return { name: btn.name, buttonParamsJson: JSON.stringify(btn.params || {}) }
 	}
 
+	// stablebail 1.3.0 (@dnuzi/baileys 0.1.6 port): optional button icon,
+	// wire form wants the upper-cased icon name inside the params JSON
+	const iconParam = (icon?: string) => (icon ? { icon: icon.toUpperCase() } : {})
+
 	switch (btn.type) {
 		case 'reply':
 			return {
 				name: 'quick_reply',
-				buttonParamsJson: JSON.stringify({ display_text: btn.displayText, id: btn.id, ...(btn.params || {}) })
+				buttonParamsJson: JSON.stringify({
+					display_text: btn.displayText,
+					id: btn.id,
+					...iconParam(btn.icon),
+					...(btn.params || {})
+				})
 			}
 		case 'url':
 			return {
@@ -418,7 +427,9 @@ export const buildNativeFlowButton = (btn: WANativeFlowButton): NativeFlowButton
 				buttonParamsJson: JSON.stringify({
 					display_text: btn.displayText,
 					url: btn.url,
+					merchant_url: btn.merchantUrl ?? btn.url,
 					webview_interaction: !!btn.webviewInteraction,
+					...iconParam(btn.icon),
 					...(btn.params || {})
 				})
 			}
@@ -429,6 +440,7 @@ export const buildNativeFlowButton = (btn: WANativeFlowButton): NativeFlowButton
 					display_text: btn.displayText,
 					...(btn.id ? { id: btn.id } : {}),
 					...(btn.phoneNumber ? { phone_number: btn.phoneNumber } : {}),
+					...iconParam(btn.icon),
 					...(btn.params || {})
 				})
 			}
@@ -438,6 +450,7 @@ export const buildNativeFlowButton = (btn: WANativeFlowButton): NativeFlowButton
 				buttonParamsJson: JSON.stringify({
 					display_text: btn.displayText,
 					copy_code: btn.copyCode,
+					...iconParam(btn.icon),
 					...(btn.params || {})
 				})
 			}
@@ -476,8 +489,51 @@ export const buildNativeFlowButton = (btn: WANativeFlowButton): NativeFlowButton
 							id: row.id
 						}))
 					})),
+					...iconParam(btn.icon),
 					...(btn.params || {})
 				})
+			}
+		// stablebail 1.3.0 (@dnuzi/baileys 0.1.6 port): WhatsApp Flows +
+		// commerce native-flow kinds
+		case 'flow':
+			return {
+				name: 'flow',
+				buttonParamsJson: JSON.stringify({
+					display_text: btn.displayText,
+					flow_id: btn.flowId,
+					flow_token: btn.flowToken ?? randomUUID(),
+					...(btn.params || {})
+				})
+			}
+		case 'catalog':
+			return {
+				name: 'catalog_message',
+				buttonParamsJson: JSON.stringify({ display_text: btn.displayText, ...(btn.params || {}) })
+			}
+		case 'reviewAndPay':
+			return {
+				name: 'review_and_pay',
+				buttonParamsJson: JSON.stringify({ display_text: btn.displayText, ...(btn.params || {}) })
+			}
+		case 'reviewOrder':
+			return {
+				name: 'review_order',
+				buttonParamsJson: JSON.stringify({ display_text: btn.displayText, ...(btn.params || {}) })
+			}
+		case 'orderDetails':
+			return {
+				name: 'order_details',
+				buttonParamsJson: JSON.stringify({ display_text: btn.displayText, ...(btn.params || {}) })
+			}
+		case 'paymentStatus':
+			return {
+				name: 'payment_status',
+				buttonParamsJson: JSON.stringify({ display_text: btn.displayText, ...(btn.params || {}) })
+			}
+		case 'transactionDetails':
+			return {
+				name: 'transaction_details',
+				buttonParamsJson: JSON.stringify({ display_text: btn.displayText, ...(btn.params || {}) })
 			}
 		default:
 			throw new Boom('Invalid button type', { statusCode: 400 })

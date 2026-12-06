@@ -10,7 +10,19 @@ export * from './WAUSync/index'
 
 export type WASocket = ReturnType<typeof makeWASocket>
 export { makeWASocket }
-export { CHAT_THEMES } from './Socket/messages-send'
+export {
+	CHAT_THEMES,
+	resolveChatThemeSetting,
+	parseArgbHex,
+	buildChatThemeColorSetting,
+	buildChatWallpaperSetting,
+	setChatWallpaperImpl,
+	setChatWallpaperFromImageImpl,
+	type ChatThemeColorOptions,
+	type ChatWallpaperMedia,
+	type ChatWallpaperDeps,
+	type ChatWallpaperUploadDeps
+} from './Socket/messages-send'
 export default makeWASocket
 
 export * from './Store/make-in-memory-store'

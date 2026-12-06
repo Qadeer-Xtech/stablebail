@@ -1,7 +1,7 @@
 {
   "name": "@qadeer-xtech/stablebail",
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.3.2",
   "description": "A WebSockets library for interacting with WhatsApp Web",
   "keywords": [
     "whatsapp",

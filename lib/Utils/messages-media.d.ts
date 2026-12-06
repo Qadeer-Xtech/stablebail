@@ -1,6 +1,6 @@
 import { Boom } from '@hapi/boom';
 import type { Agent } from 'https';
-import { Readable, Transform } from 'stream';
+import { PassThrough, Readable } from 'stream';
 import { URL } from 'url';
 import { proto } from '../../WAProto/index.js';
 import { type MediaType } from '../Defaults/index.js';
@@ -47,7 +47,7 @@ export declare const getStream: (item: WAMediaUpload, opts?: RequestInit & {
     readonly stream: Readable;
     readonly type: "readable";
 } | {
-    readonly stream: Readable;
+    readonly stream: HttpResponseStream;
     readonly type: "remote";
 } | {
     readonly stream: import("fs").ReadStream;
@@ -63,9 +63,20 @@ export declare function generateThumbnail(file: string, mediaType: 'video' | 'im
         height: number;
     } | undefined;
 }>;
+/** Extra download state the resume engine reads off a response stream. */
+export type HttpResponseStream = Readable & {
+    _httpStatusCode?: number;
+    _expectedLength?: number;
+    _contentRange?: string | null;
+    _aborted?: boolean;
+    complete?: boolean;
+    errored?: Error | null;
+};
 export declare const getHttpStream: (url: string | URL, options?: RequestInit & {
     isStream?: true;
-}) => Promise<Readable>;
+    agent?: Agent;
+    timeout?: number;
+}) => Promise<HttpResponseStream>;
 type EncryptedStreamOptions = {
     saveOriginalFileIfRequired?: boolean;
     logger?: ILogger;
@@ -87,14 +98,27 @@ export type MediaDownloadOptions = {
     options?: RequestInit;
     /** Optional media host override; falls back to DEF_MEDIA_HOST when not provided. */
     host?: string;
+    /**
+     * stablebail 1.3.0: download beech mein toote to Range resume ki
+     * zyada se zyada koshishein (default 8). 0 = resume band.
+     */
+    maxRetries?: number;
 };
 export declare const getUrlFromDirectPath: (directPath: string, host?: string) => string;
-export declare const downloadContentFromMessage: ({ mediaKey, directPath, url }: DownloadableMessage, type: MediaType, opts?: MediaDownloadOptions) => Promise<Transform>;
+export declare const downloadContentFromMessage: ({ mediaKey, directPath, url }: DownloadableMessage, type: MediaType, opts?: MediaDownloadOptions) => Promise<PassThrough>;
 /**
  * Decrypts and downloads an AES256-CBC encrypted file given the keys.
  * Assumes the SHA256 of the plaintext is appended to the end of the ciphertext
+ *
+ * stablebail 1.3.0 (@dnuzi/baileys 0.1.6 port): stream beech mein toote to
+ * download FAIL nahi hota — Range header se tooti hui jagah se resume hota
+ * hai, AES-CBC ka state aakhri cipher block ko IV bana kar joda jata hai,
+ * aur aakhri plaintext block rok kar PKCS#7 padding saaf utaari jati hai.
+ * Isi liye 1.8GB+ media bhi poora utar aata hai. (Purana 1.0.3 wala
+ * error-forward is design mein shamil hai: na-qabil-e-resume ghalti par
+ * output stream destroy ho jata hai aur caller ko error milta hai.)
  * */
-export declare const downloadEncryptedContent: (downloadUrl: string, { cipherKey, iv }: MediaDecryptionKeyInfo, { startByte, endByte, options }?: MediaDownloadOptions) => Promise<Transform>;
+export declare const downloadEncryptedContent: (downloadUrl: string, { cipherKey, iv }: MediaDecryptionKeyInfo, { startByte, endByte, options, maxRetries }?: MediaDownloadOptions) => Promise<PassThrough>;
 export declare function extensionForMediaMessage(message: WAMessageContent): string;
 type MediaUploadResult = {
     url?: string;

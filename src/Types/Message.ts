@@ -177,12 +177,14 @@ export type WAListSection = {
  * it is merged into the button's params JSON.
  */
 export type WANativeFlowButton =
-	| { type: 'reply'; displayText: string; id: string; params?: Record<string, unknown> }
+	| { type: 'reply'; displayText: string; id: string; icon?: string; params?: Record<string, unknown> }
 	| {
 			type: 'url'
 			displayText: string
 			url: string
+			merchantUrl?: string
 			webviewInteraction?: boolean
+			icon?: string
 			params?: Record<string, unknown>
 	  }
 	| {
@@ -190,14 +192,35 @@ export type WANativeFlowButton =
 			displayText: string
 			id?: string
 			phoneNumber?: string
+			icon?: string
 			params?: Record<string, unknown>
 	  }
-	| { type: 'copy'; displayText: string; copyCode: string; params?: Record<string, unknown> }
+	| { type: 'copy'; displayText: string; copyCode: string; icon?: string; params?: Record<string, unknown> }
 	| { type: 'reminder'; displayText: string; id: string; params?: Record<string, unknown> }
 	| { type: 'cancelReminder'; displayText: string; id: string; params?: Record<string, unknown> }
 	| { type: 'address'; displayText: string; id: string; params?: Record<string, unknown> }
 	| { type: 'location'; params?: Record<string, unknown> }
-	| { type: 'list'; title?: string; sections: WAListSection[]; params?: Record<string, unknown> }
+	| {
+			type: 'list'
+			title?: string
+			sections: WAListSection[]
+			icon?: string
+			params?: Record<string, unknown>
+	  }
+	| {
+			type: 'flow'
+			displayText: string
+			flowId: string
+			/** flow session token; a random one is generated when omitted */
+			flowToken?: string
+			params?: Record<string, unknown>
+	  }
+	| { type: 'catalog'; displayText: string; params?: Record<string, unknown> }
+	| { type: 'reviewAndPay'; displayText: string; params?: Record<string, unknown> }
+	| { type: 'reviewOrder'; displayText: string; params?: Record<string, unknown> }
+	| { type: 'orderDetails'; displayText: string; params?: Record<string, unknown> }
+	| { type: 'paymentStatus'; displayText: string; params?: Record<string, unknown> }
+	| { type: 'transactionDetails'; displayText: string; params?: Record<string, unknown> }
 	| { name: string; params?: Record<string, unknown> }
 
 /** One interactive card: body/footer/header + native-flow buttons */

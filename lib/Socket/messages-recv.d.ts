@@ -37,11 +37,11 @@ export declare const makeMessagesRecvSocket: (config: SocketConfig) => {
     })[]>;
     updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
     setChatTheme: (jid: string, theme: string | proto.Message.IChatThemeSetting, options?: MessageRelayOptions) => Promise<string>;
-    setChatThemeColor: (jid: string, colorOptions?: {
-        colorLight?: string;
-        colorDark?: string;
-        isDoodleEnabled?: boolean;
-    }, options?: MessageRelayOptions) => Promise<string>;
+    setChatThemeColor: (jid: string, colorOptions?: import("./messages-send.js").ChatThemeColorOptions, options?: MessageRelayOptions) => Promise<string>;
+    setChatWallpaper: (jid: string, media: import("./messages-send.js").ChatWallpaperMedia, options?: MessageRelayOptions) => Promise<string>;
+    setChatWallpaperFromImage: (jid: string, image: import("../Types/index.js").WAMediaUpload, options?: MessageRelayOptions & {
+        dimLevel?: number;
+    }) => Promise<string>;
     updateMediaMessage: (message: WAMessage) => Promise<WAMessage>;
     sendStatusMention: (jidList: string[], content: import("../Types/index.js").AnyMessageContent, options?: import("../Types/index.js").MiscMessageGenerationOptions & {
         delayMs?: number;

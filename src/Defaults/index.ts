@@ -4,7 +4,7 @@ import type { AuthenticationState, SocketConfig, WAVersion } from '../Types'
 import { Browsers } from '../Utils/browser-utils'
 import logger from '../Utils/logger'
 
-const version = [2, 3000, 1054670094] // pin taza — purana pin pairing khamoshi se fail karta hai (405 client_too_old)
+const version = [2, 3000, 1056491763] // stablebail 1.3.0: pin taza (@dnuzi/baileys 0.1.6 sync) — purana pin pairing khamoshi se fail karta hai (405 client_too_old)
 
 export const UNAUTHORIZED_CODES = [401, 403, 419]
 
@@ -101,6 +101,7 @@ export const DEFAULT_CONNECTION_CONFIG: SocketConfig = {
 
 export const MEDIA_PATH_MAP: { [T in MediaType]?: string } = {
 	image: '/mms/image',
+	'chat-wallpaper-image': '/mms/chat-wallpaper-image',
 	video: '/mms/video',
 	document: '/mms/document',
 	audio: '/mms/audio',
@@ -126,6 +127,7 @@ export const NEWSLETTER_MEDIA_PATH_MAP: { [T in MediaType]?: string } = {
 
 export const MEDIA_HKDF_KEY_MAPPING = {
 	audio: 'Audio',
+	'chat-wallpaper-image': 'Chat Wallpaper',
 	document: 'Document',
 	gif: 'Video',
 	image: 'Image',

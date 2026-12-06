@@ -1,6 +1,7 @@
 import NodeCache from '@cacheable/node-cache'
 import { Boom } from '@hapi/boom'
 import { randomBytes } from 'crypto'
+import { promises as fs } from 'fs'
 import { proto } from '../../WAProto/index.js'
 import { DEFAULT_CACHE_TTLS, WA_DEFAULT_EPHEMERAL } from '../Defaults'
 import type {
@@ -10,6 +11,7 @@ import type {
 	MessageRelayOptions,
 	MiscMessageGenerationOptions,
 	SocketConfig,
+	WAMediaUpload,
 	WAMessage,
 	WAMessageKey
 } from '../Types'
@@ -24,6 +26,7 @@ import {
 	encodeNewsletterMessage,
 	encodeSignedDeviceIdentity,
 	encodeWAMessage,
+	encryptedStream,
 	encryptMediaRetryRequest,
 	extractDeviceJids,
 	generateMessageIDV2,
@@ -95,7 +98,16 @@ export type StatusMentionDeps = {
  * relay hota hai, ~1500ms pacing ke sath. Deps inject kiye jate hain taake socket
  * factory aur unit tests dono isi implementation ko istemal kar saken.
  */
-/** Preset WhatsApp chat theme ids for use with setChatTheme / the chatTheme message content. */
+/**
+ * WhatsApp's own chat-theme colour schemes (the Minimal family) for use with
+ * setChatTheme / the chatTheme message content. A catalog theme is applied by
+ * sending its colorSchemeId ALONE: every client resolves the scheme against
+ * its own bundled theme catalog (bubble colours + the scheme's background),
+ * exactly like WhatsApp's own theme picker does. These nine ids are the ones
+ * corroborated by the working forks that implement this protocol (plogme,
+ * gurutechlab) — no other scheme ids are publicly documented, so none are
+ * invented here.
+ */
 export const CHAT_THEMES = [
 	'Default-Blue@Minimal',
 	'Default-Blue@Tonal@Minimal',
@@ -107,6 +119,221 @@ export const CHAT_THEMES = [
 	'Tyrian-Purple@Minimal',
 	'WhatsApp-Green@Minimal'
 ]
+
+/**
+ * Parse a colour into the numeric ARGB form the current ChatSolidColorWallpaper
+ * schema carries on the wire (fixed32 fields — hex strings are NOT valid there
+ * any more). Accepts a number, or a hex string with optional '#' / '0x', either
+ * 6 digits (alpha FF assumed) or 8 digits (AARRGGBB). Returns undefined when
+ * the value cannot be parsed.
+ */
+export const parseArgbHex = (value: string | number | undefined | null): number | undefined => {
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return value >>> 0
+	}
+	if (typeof value !== 'string') {
+		return undefined
+	}
+	const hex = value.trim().replace(/^#/, '').replace(/^0x/i, '')
+	if (/^[0-9a-f]{6}$/i.test(hex)) {
+		return (0xff000000 | parseInt(hex, 16)) >>> 0
+	}
+	if (/^[0-9a-f]{8}$/i.test(hex)) {
+		return parseInt(hex, 16) >>> 0
+	}
+	return undefined
+}
+
+/**
+ * Normalize a setChatTheme argument into a ChatThemeSetting body, mirroring
+ * how WhatsApp's own clients build the setting:
+ *
+ * - A string is a catalog colour-scheme id and is sent AS the whole setting
+ *   (`{ colorSchemeId }`) — no wallpaper branch is attached. WhatsApp's theme
+ *   picker applies a theme by its scheme id alone; each receiving client
+ *   resolves the scheme against its bundled catalog (for the Minimal family
+ *   that is the bubble colours over a plain background). Attaching a locally
+ *   invented wallpaper branch is NOT what the official flow does.
+ * - A setting object is passed through untouched, provided it carries at
+ *   least one real component (colorSchemeId, clearTheme, or any branch of
+ *   the wallpaper oneof: defaultWallpaper / solidColor / stockImage /
+ *   customImage / animatedWallpaper). Callers building a wallpaper override
+ *   (e.g. a catalog stock image next to a scheme) pass the full object.
+ * - Anything else is a programming error and throws — no theme is ever
+ *   silently substituted.
+ */
+export const resolveChatThemeSetting = (
+	theme: string | proto.Message.IChatThemeSetting
+): proto.Message.IChatThemeSetting => {
+	if (typeof theme === 'string') {
+		const colorSchemeId = theme.trim()
+		if (!colorSchemeId) {
+			throw new TypeError('setChatTheme requires a non-empty color scheme id')
+		}
+		return { colorSchemeId }
+	}
+	if (
+		theme &&
+		(theme.colorSchemeId ||
+			theme.clearTheme ||
+			theme.defaultWallpaper ||
+			theme.solidColor ||
+			theme.stockImage ||
+			theme.customImage ||
+			theme.animatedWallpaper)
+	) {
+		return theme
+	}
+	throw new TypeError(
+		'setChatTheme requires a color scheme id or a chat theme setting with a scheme, clearTheme, or wallpaper component'
+	)
+}
+
+export type ChatThemeColorOptions = {
+	/** ARGB hex string ('FFFF0000') or numeric ARGB for the light-mode background. */
+	colorLight?: string | number
+	/** ARGB hex string ('FFFF0000') or numeric ARGB for the dark-mode background. */
+	colorDark?: string | number
+	isDoodleEnabled?: boolean
+	/** Optional doodle pattern colours (same formats as colorLight). */
+	doodleColorLight?: string | number
+	doodleColorDark?: string | number
+}
+
+/**
+ * Build the ChatThemeSetting body for a custom solid colour — the setting
+ * behind the wallpaper picker's "Color" choice (a solid-colour chat
+ * background). The current schema carries the colours as numeric fixed32
+ * ARGB fields (backgroundLightArgb / backgroundDarkArgb / doodleLightArgb /
+ * doodleDarkArgb); hex-string inputs are converted here.
+ *
+ * One colour may be given for both modes: when only the light or only the
+ * dark colour is supplied, the other mode mirrors it (the convention of the
+ * working implementations of this flow). When NO usable colour is supplied
+ * the builder throws instead of inventing one.
+ */
+export const buildChatThemeColorSetting = (
+	colorOptions: ChatThemeColorOptions = {}
+): proto.Message.IChatThemeSetting => {
+	const light = parseArgbHex(colorOptions.colorLight) ?? parseArgbHex(colorOptions.colorDark)
+	const dark = parseArgbHex(colorOptions.colorDark) ?? parseArgbHex(colorOptions.colorLight)
+	if (light === undefined || dark === undefined) {
+		throw new TypeError('setChatThemeColor requires at least one colour (colorLight or colorDark)')
+	}
+	const solidColor: proto.Message.IChatSolidColorWallpaper = {
+		backgroundLightArgb: light,
+		backgroundDarkArgb: dark,
+		isDoodleEnabled: colorOptions.isDoodleEnabled ?? false
+	}
+	const doodleLightArgb = parseArgbHex(colorOptions.doodleColorLight)
+	if (doodleLightArgb !== undefined) {
+		solidColor.doodleLightArgb = doodleLightArgb
+	}
+	const doodleDarkArgb = parseArgbHex(colorOptions.doodleColorDark)
+	if (doodleDarkArgb !== undefined) {
+		solidColor.doodleDarkArgb = doodleDarkArgb
+	}
+	return { solidColor }
+}
+
+/** Reference to an already-uploaded encrypted image, as carried by an ImageMessage. */
+export type ChatWallpaperMedia = {
+	directPath: string
+	mediaKey: Uint8Array
+	fileEncSha256: Uint8Array
+	fileSha256: Uint8Array
+	/** Optional brightness dimming level applied over the wallpaper. */
+	dimLevel?: number
+}
+
+/**
+ * Build the ChatThemeSetting body for a custom photo wallpaper — the setting
+ * behind the wallpaper picker's "Gallery" choice. The dimLevel field is
+ * always carried (0 = no dimming), matching the working implementations of
+ * this flow.
+ */
+export const buildChatWallpaperSetting = (media: ChatWallpaperMedia): proto.Message.IChatThemeSetting => ({
+	customImage: {
+		directPath: media.directPath,
+		mediaKey: media.mediaKey,
+		fileEncSha256: media.fileEncSha256,
+		fileSha256: media.fileSha256,
+		dimLevel: typeof media.dimLevel === 'number' ? media.dimLevel : 0
+	}
+})
+
+export type ChatWallpaperDeps = {
+	relayMessage: (jid: string, message: proto.IMessage, options: MessageRelayOptions) => Promise<string>
+}
+
+/**
+ * Set a custom photo wallpaper for a chat or group. The photo must already
+ * be uploaded to WhatsApp's media servers (e.g. the media fields of an
+ * existing ImageMessage); this relays the official CHAT_THEME_SETTING
+ * protocol message with the customImage branch populated. Deps inject kiye
+ * jate hain taake socket factory aur unit tests dono isi implementation ko
+ * istemal kar saken.
+ */
+export const setChatWallpaperImpl = async (
+	deps: ChatWallpaperDeps,
+	jid: string,
+	media: ChatWallpaperMedia,
+	options: MessageRelayOptions = {}
+) => {
+	return deps.relayMessage(
+		jid,
+		{
+			protocolMessage: {
+				type: proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING,
+				chatThemeSetting: {
+					settingTimestampMs: Date.now(),
+					...buildChatWallpaperSetting(media)
+				}
+			}
+		},
+		{
+			...options,
+			additionalAttributes: {
+				type: 'media',
+				...(options.additionalAttributes || {})
+			}
+		}
+	)
+}
+
+export type ChatWallpaperUploadDeps = ChatWallpaperDeps & {
+	/**
+	 * Encrypt + upload a wallpaper photo through WhatsApp's dedicated
+	 * chat-wallpaper media route and return the resulting media reference.
+	 */
+	uploadWallpaperImage: (image: WAMediaUpload) => Promise<ChatWallpaperMedia>
+}
+
+/**
+ * Set a custom photo wallpaper from raw image data (buffer / URL / stream).
+ * The photo is uploaded as WhatsApp chat-wallpaper media FIRST and only the
+ * resulting reference is relayed: receiving clients resolve customImage
+ * references through the chat-wallpaper media route (path
+ * /mms/chat-wallpaper-image, HKDF info "WhatsApp Chat Wallpaper Keys"), so a
+ * reference borrowed from a normal chat image — uploaded as regular image
+ * media — is silently ignored by them even though the theme-change notice
+ * still shows.
+ */
+export const setChatWallpaperFromImageImpl = async (
+	deps: ChatWallpaperUploadDeps,
+	jid: string,
+	image: WAMediaUpload,
+	options: MessageRelayOptions & { dimLevel?: number } = {}
+) => {
+	const { dimLevel, ...relayOptions } = options
+	const media = await deps.uploadWallpaperImage(image)
+	return setChatWallpaperImpl(
+		{ relayMessage: deps.relayMessage },
+		jid,
+		typeof dimLevel === 'number' ? { ...media, dimLevel } : media,
+		relayOptions
+	)
+}
 
 export const sendStatusMentionImpl = async (deps: StatusMentionDeps, jidList: string[], content: AnyMessageContent, options: MiscMessageGenerationOptions & { delayMs?: number } = {}) => {
 	const { logger, config, userJid, waUploadToServer, relayMessage, groupMetadata, cachedGroupMetadata, upsertMessage, messageMutex } = deps
@@ -599,12 +826,7 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		theme: string | proto.Message.IChatThemeSetting,
 		options: MessageRelayOptions = {}
 	) => {
-		const themeSetting: proto.Message.IChatThemeSetting =
-			typeof theme === 'string'
-				? { colorSchemeId: theme }
-				: theme.colorSchemeId || theme.solidColor
-					? theme
-					: { colorSchemeId: (theme as any)?.theme || (theme as any)?.id || 'Default-Blue@Minimal' }
+		const themeSetting: proto.Message.IChatThemeSetting = resolveChatThemeSetting(theme)
 		return relayMessage(
 			jid,
 			{
@@ -628,11 +850,12 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 
 	/**
 	 * Set a custom solid-colour chat theme. Colours are ARGB hex strings
-	 * (e.g. 'FFFF0000' for solid red).
+	 * (e.g. 'FFFF0000' for solid red) or numeric ARGB values; they are sent
+	 * on the wire as the numeric fixed32 fields of the current schema.
 	 */
 	const setChatThemeColor = async (
 		jid: string,
-		colorOptions: { colorLight?: string; colorDark?: string; isDoodleEnabled?: boolean } = {},
+		colorOptions: ChatThemeColorOptions = {},
 		options: MessageRelayOptions = {}
 	) => {
 		return relayMessage(
@@ -642,11 +865,7 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 					type: proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING,
 					chatThemeSetting: {
 						settingTimestampMs: Date.now(),
-						solidColor: {
-							colorLight: colorOptions.colorLight ?? 'FFFF0000',
-							colorDark: colorOptions.colorDark ?? 'FFFF0000',
-							isDoodleEnabled: colorOptions.isDoodleEnabled ?? false
-						}
+						...buildChatThemeColorSetting(colorOptions)
 					}
 				}
 			},
@@ -658,6 +877,59 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 				}
 			}
 		)
+	}
+
+	/**
+	 * Set a custom photo wallpaper for a chat or group. `media` is the
+	 * reference of an image already uploaded to WhatsApp's media servers
+	 * (directPath / mediaKey / fileEncSha256 / fileSha256 — the same fields
+	 * an ImageMessage carries). Sends the official CHAT_THEME_SETTING
+	 * protocol message with the customImage branch populated.
+	 */
+	const setChatWallpaper = async (
+		jid: string,
+		media: ChatWallpaperMedia,
+		options: MessageRelayOptions = {}
+	) => {
+		return setChatWallpaperImpl({ relayMessage }, jid, media, options)
+	}
+
+	/**
+	 * Encrypt + upload a wallpaper photo through WhatsApp's dedicated
+	 * chat-wallpaper media route (/mms/chat-wallpaper-image, HKDF info
+	 * "WhatsApp Chat Wallpaper Keys") and return the media reference a
+	 * customImage wallpaper setting must carry.
+	 */
+	const uploadChatWallpaperImage = async (image: WAMediaUpload): Promise<ChatWallpaperMedia> => {
+		const { encFilePath, mediaKey, fileEncSha256, fileSha256 } = await encryptedStream(image, 'chat-wallpaper-image', {
+			logger
+		})
+		try {
+			const { directPath } = await waUploadToServer(encFilePath, {
+				mediaType: 'chat-wallpaper-image',
+				fileEncSha256B64: fileEncSha256.toString('base64')
+			})
+			if (!directPath) {
+				throw new Boom('chat wallpaper upload returned no directPath', { statusCode: 500 })
+			}
+			return { directPath, mediaKey, fileEncSha256, fileSha256 }
+		} finally {
+			await fs.unlink(encFilePath).catch(() => undefined)
+		}
+	}
+
+	/**
+	 * Set a custom photo wallpaper for a chat or group from raw image data
+	 * (buffer / URL / stream). The photo is uploaded as chat-wallpaper media
+	 * first — a reference borrowed from a normal chat image does NOT work,
+	 * receiving clients cannot resolve it as wallpaper media.
+	 */
+	const setChatWallpaperFromImage = async (
+		jid: string,
+		image: WAMediaUpload,
+		options: MessageRelayOptions & { dimLevel?: number } = {}
+	) => {
+		return setChatWallpaperFromImageImpl({ relayMessage, uploadWallpaperImage: uploadChatWallpaperImage }, jid, image, options)
 	}
 
 	const assertSessions = async (jids: string[], force?: boolean) => {
@@ -1526,6 +1798,8 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 		updateMemberLabel,
 		setChatTheme,
 		setChatThemeColor,
+		setChatWallpaper,
+		setChatWallpaperFromImage,
 		updateMediaMessage: async (message: WAMessage) => {
 			const content = assertMediaContent(message.message)
 			const mediaKey = content.mediaKey!

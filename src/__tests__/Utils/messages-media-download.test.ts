@@ -4,12 +4,16 @@ import { downloadContentFromMessage } from '../../Utils/messages-media'
 
 const DIRECT_PATH = '/v/t62.15575-24/123_456_n.enc?ccb=11-4&oh=abc&oe=def&_nc_sid=5e03e0'
 
-// stop at the request: we only care about which URL is fetched
+// stop at the request: we only care about which URL is fetched.
+// stablebail 1.3.0: downloads use native http in Node by default; a custom
+// dispatcher selects the fetch transport, which is what this spy observes.
 const captureDownloadUrl = async (message: { url?: string; directPath?: string }) => {
 	const fetchSpy = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('stop'))
 	try {
 		await expect(
-			downloadContentFromMessage({ mediaKey: randomBytes(32), ...message }, 'sticker')
+			downloadContentFromMessage({ mediaKey: randomBytes(32), ...message }, 'sticker', {
+				options: { dispatcher: {} as any }
+			})
 		).rejects.toThrow('stop')
 		return String(fetchSpy.mock.calls[0]?.[0])
 	} finally {

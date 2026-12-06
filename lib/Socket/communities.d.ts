@@ -106,11 +106,11 @@ export declare const makeCommunitiesSocket: (config: SocketConfig) => {
     })[]>;
     updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
     setChatTheme: (jid: string, theme: string | proto.Message.IChatThemeSetting, options?: import("../Types/index.js").MessageRelayOptions) => Promise<string>;
-    setChatThemeColor: (jid: string, colorOptions?: {
-        colorLight?: string;
-        colorDark?: string;
-        isDoodleEnabled?: boolean;
-    }, options?: import("../Types/index.js").MessageRelayOptions) => Promise<string>;
+    setChatThemeColor: (jid: string, colorOptions?: import("./messages-send.js").ChatThemeColorOptions, options?: import("../Types/index.js").MessageRelayOptions) => Promise<string>;
+    setChatWallpaper: (jid: string, media: import("./messages-send.js").ChatWallpaperMedia, options?: import("../Types/index.js").MessageRelayOptions) => Promise<string>;
+    setChatWallpaperFromImage: (jid: string, image: import("../Types/index.js").WAMediaUpload, options?: import("../Types/index.js").MessageRelayOptions & {
+        dimLevel?: number;
+    }) => Promise<string>;
     updateMediaMessage: (message: import("../Types/index.js").WAMessage) => Promise<import("../Types/index.js").WAMessage>;
     sendStatusMention: (jidList: string[], content: import("../Types/index.js").AnyMessageContent, options?: import("../Types/index.js").MiscMessageGenerationOptions & {
         delayMs?: number;

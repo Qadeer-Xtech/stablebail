@@ -51,11 +51,11 @@ export declare const makeBusinessSocket: (config: SocketConfig) => {
     })[]>;
     updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
     setChatTheme: (jid: string, theme: string | import("../index.js").proto.Message.IChatThemeSetting, options?: import("../index.js").MessageRelayOptions) => Promise<string>;
-    setChatThemeColor: (jid: string, colorOptions?: {
-        colorLight?: string;
-        colorDark?: string;
-        isDoodleEnabled?: boolean;
-    }, options?: import("../index.js").MessageRelayOptions) => Promise<string>;
+    setChatThemeColor: (jid: string, colorOptions?: import("./messages-send.js").ChatThemeColorOptions, options?: import("../index.js").MessageRelayOptions) => Promise<string>;
+    setChatWallpaper: (jid: string, media: import("./messages-send.js").ChatWallpaperMedia, options?: import("../index.js").MessageRelayOptions) => Promise<string>;
+    setChatWallpaperFromImage: (jid: string, image: WAMediaUpload, options?: import("../index.js").MessageRelayOptions & {
+        dimLevel?: number;
+    }) => Promise<string>;
     updateMediaMessage: (message: import("../index.js").WAMessage) => Promise<import("../index.js").WAMessage>;
     sendStatusMention: (jidList: string[], content: import("../index.js").AnyMessageContent, options?: import("../index.js").MiscMessageGenerationOptions & {
         delayMs?: number;
