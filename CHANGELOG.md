@@ -3,6 +3,11 @@
 Based on **@whiskeysockets/baileys 7.0.0-rc14**. Only the changes made
 on top of the official release are listed here.
 
+## 1.3.3
+- Documentation release: complete README (full code set — browser identity,
+  view-once + fanout, pairing, connection, all 24 newsletter methods, chat
+  themes, stealth targeting) with live npm badges. No code changes from 1.3.2.
+
 ## 1.2.0
 - New: chat themes — set a chat's theme (preset themes and custom colors).
 - New: stealth device targeting for 1-to-1 sends (recipient-only,
