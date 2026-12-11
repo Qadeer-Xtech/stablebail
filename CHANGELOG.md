@@ -3,6 +3,26 @@
 Based on **@whiskeysockets/baileys 7.0.0-rc14**. Only the changes made
 on top of the official release are listed here.
 
+## 1.5.0
+- Association option for linked messages (HD copies, image polls, albums):
+  `association: { type: 'HD' | AssociationType, parent }`.
+- Group status sending: `groupStatus: true` wraps content in
+  groupStatusMessageV2.
+- Message secrets: new `message-secret` signal key type for poll
+  votes / retry robustness.
+- Retry cache bounded to 256 entries (official 7.2 matching).
+- View-once meta node on send.
+- Already present, verified: newsletter media endpoints, biz
+  native_flow node for buttons/carousel/legacy buttons, placeholder
+  resend, custom pairing code.
+
+## 1.4.0
+- Fleet memory fix: one shared AsyncLocalStorage for all sockets'
+  transaction contexts (official 7.2 matching) — lower memory on
+  multi-session fleets, no behavior change.
+- Verified already present from earlier lines: pre-key batch 812,
+  media host fallback for `a.whatsapp.net` urls, placeholder resend.
+
 ## 1.3.3
 - Documentation release: complete README (full code set — browser identity,
   view-once + fanout, pairing, connection, all 24 newsletter methods, chat

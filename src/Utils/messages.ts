@@ -909,6 +909,27 @@ export const generateWAMessageContent = async (
 		}
 	}
 
+	if (hasOptionalProperty(message, 'association') && !!message.association) {
+		const assoc = message.association as { type: unknown; parent: unknown }
+		let assocType = assoc.type as number
+		if (assoc.type === 'HD') {
+			assocType = m.videoMessage
+				? WAProto.MessageAssociation.AssociationType.HD_VIDEO_DUAL_UPLOAD
+				: WAProto.MessageAssociation.AssociationType.HD_IMAGE_DUAL_UPLOAD
+		}
+		m.messageContextInfo = {
+			...m.messageContextInfo,
+			messageAssociation: {
+				associationType: assocType,
+				parentMessageKey: assoc.parent as never
+			}
+		}
+	}
+
+	if (hasOptionalProperty(message, 'groupStatus') && !!message.groupStatus) {
+		m = { groupStatusMessageV2: { message: m } }
+	}
+
 	if (shouldIncludeReportingToken(m)) {
 		m.messageContextInfo = m.messageContextInfo || {}
 		if (!m.messageContextInfo.messageSecret) {

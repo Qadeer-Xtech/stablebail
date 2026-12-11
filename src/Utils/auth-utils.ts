@@ -119,6 +119,13 @@ export function makeCacheableSignalKeyStore(
 	}
 }
 
+// Fleet memory fix (official 7.2 matching): aik hi shared
+// AsyncLocalStorage tamam sockets ke liye — har session ka
+// apna storage banane se 40-session fleet mein memory
+// bojh barhta tha. Transaction context har call ka apna
+// rehta hai, sirf storage object shared hai.
+const sharedTxStorage = new AsyncLocalStorage<TransactionContext>()
+
 /**
  * Adds DB-like transaction capability to the SignalKeyStore
  * Uses AsyncLocalStorage for automatic context management
@@ -131,7 +138,7 @@ export const addTransactionCapability = (
 	logger: ILogger,
 	{ maxCommitRetries, delayBetweenTriesMs }: TransactionCapabilityOptions
 ): SignalKeyStoreWithTransaction => {
-	const txStorage = new AsyncLocalStorage<TransactionContext>()
+	const txStorage = sharedTxStorage
 
 	// Queues for concurrency control (keyed by signal data type - bounded set)
 	const keyQueues = new Map<string, PQueue>()

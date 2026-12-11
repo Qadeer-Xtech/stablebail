@@ -1939,6 +1939,15 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 
 				// interactive (buttons / list / carousel) and legacy-buttons
 				// messages need the biz native_flow node, like WhatsApp Web sends
+				// view-once meta node (official 7.2 matching)
+				const isViewOnceMsg = JSON.stringify(fullMsg.message).includes('viewOnceMessage')
+				if (isViewOnceMsg) {
+					additionalNodes.push({
+						tag: 'meta',
+						attrs: { view_once: '1' }
+					} as BinaryNode)
+				}
+
 				const isInteractiveMsg =
 					('buttons' in content && !!content.buttons) ||
 					('carousel' in content && !!content.carousel) ||

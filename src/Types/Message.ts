@@ -323,6 +323,13 @@ export type AnyMediaMessageContent = (
 ) & { mimetype?: string } & Editable & {
 		/** key of the parent albumMessage to associate this media with */
 		albumParentKey?: WAMessageKey
+		/** link this message to a parent (HD copy, image poll option, album item) */
+		association?: {
+			type: proto.MessageAssociation.AssociationType | 'HD'
+			parent: WAMessageKey
+		}
+		/** send as a group status (wraps content in groupStatusMessageV2) */
+		groupStatus?: boolean
 	}
 
 export type ButtonReplyInfo = {

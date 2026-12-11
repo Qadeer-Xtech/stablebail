@@ -147,6 +147,7 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 		config.msgRetryCounterCache ||
 		new NodeCache<number>({
 			stdTTL: DEFAULT_CACHE_TTLS.MSG_RETRY, // 1 hour
+			maxKeys: 256, // official 7.2 matching: bounded retry cache
 			useClones: false
 		})
 	const callOfferCache =
