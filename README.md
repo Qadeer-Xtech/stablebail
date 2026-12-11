@@ -51,7 +51,7 @@
 
 **Based on `@whiskeysockets/baileys 7.0.0-rc14` · MIT License**
 
-Current release: **v1.3.3** · Full test suite: **478/478 passing**
+Current release: **v1.5.0** · Full test suite: **478/478 passing**
 
 </div>
 
@@ -648,6 +648,8 @@ nothing is removed that bots rely on. Full detail: [CHANGELOG.md](CHANGELOG.md)
 
 | Version | What changed |
 |---|---|
+| **1.5.0** | HD media / image polls / albums (association option), group status sending, message secrets store, retry cache limit, view-once meta node. |
+| **1.4.0** | Fleet memory fix: one shared AsyncLocalStorage for all sockets. |
 | **1.3.3** | Documentation release: complete README with the full code set (browser identity, view-once + `.vv` fanout, pairing, connection, all 24 newsletter methods, themes, stealth) and live npm download badges. No code changes from 1.3.2. Tests 478/478, 37 suites. |
 | **1.3.2** | Offline catch-up fixed: after reconnect, queued messages now drain properly instead of stalling past ~100 messages (upstream PR #2926 method, 10s safety timer; runs only during catch-up). Tests 478/478, 37 suites. |
 | **1.3.1** | Chat wallpaper from an image or link, with the theme/wallpaper helpers exported. Chat-theme test coverage added. |
