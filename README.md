@@ -12,7 +12,7 @@
 
 ### A powerful WhatsApp Web API library.
 
-StableBail powers **QADEER AI MINI**, the free multi-device WhatsApp bot by **Team Qadeer (Qadeer XD)** — pair free at https://qadeer.devs.li · QADEER API: https://qadeer-ai-api.vercel.app
+StableBail powers **QADEER AI MINI**, the free multi-device WhatsApp bot by **Team Qadeer** — pair free at https://qadeer.devs.li · QADEER API: https://qadeer-ai-api.vercel.app
 
 **Built on Baileys. Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
 
@@ -265,7 +265,7 @@ For a smooth, error-free install, use these exact settings in your bot's "packag
 - Newsletter Enhancements — Improved channel messaging, media uploads, subscriptions, and metadata fetching.
 - Media Stream Fixes — Improved download error handling, media retries, and expired-link recovery.
 - Windows Hybrid Support — Updated device identification for modern WhatsApp connections.
-- LID Compatibility — Improved "onWhatsApp()" support for LID-based addresses.
+- LID Compatibility — Improved "onWhatsApp" support for LID-based addresses.
 - Status Mentions — Mention contacts and groups in WhatsApp status updates.
 - CSToken / NCT Support — Additional token handling for LID-addressed messaging.
 - Connection Banner — Optional branded startup banner.
@@ -288,28 +288,28 @@ Available methods:
 
 | Method | Description |
 | --- | --- |
-| "newsletterFromUrl()" | Fetch channel information from an invite link |
-| "newsletterSubscribed()" | Get subscribed channels |
-| "newsletterFetchAllSubscribe()" | Fetch all subscribed channels |
-| "newsletterFetchMessages()" | Retrieve channel messages |
-| "newsletterFetchUpdates()" | Fetch views and reactions |
-| "newsletterReactionMode()" | Change channel reaction settings |
-| "newsletterFollow()" | Follow a channel |
-| "newsletterUnfollow()" | Unfollow a channel |
-| "newsletterReactMessage()" | React to channel messages |
-| "newsletterCreate()" | Create a channel |
-| "newsletterUpdate()" | Update a channel |
-| "newsletterMetadata()" | Fetch channel metadata |
-| "newsletterSubscribers()" | Fetch channel subscribers |
-| "newsletterMute()" / "newsletterUnmute()" | Mute / unmute a channel |
-| "newsletterUpdateName()" | Change channel name |
-| "newsletterUpdateDescription()" | Change channel description |
-| "newsletterUpdatePicture()" / "newsletterRemovePicture()" | Set / remove channel picture |
-| "subscribeNewsletterUpdates()" | Subscribe to channel updates |
-| "newsletterAdminCount()" | Count channel admins |
-| "newsletterChangeOwner()" | Transfer channel ownership |
-| "newsletterDemote()" | Demote a channel admin |
-| "newsletterDelete()" | Delete a channel |
+| "newsletterFromUrl" | Fetch channel information from an invite link |
+| "newsletterSubscribed" | Get subscribed channels |
+| "newsletterFetchAllSubscribe" | Fetch all subscribed channels |
+| "newsletterFetchMessages" | Retrieve channel messages |
+| "newsletterFetchUpdates" | Fetch views and reactions |
+| "newsletterReactionMode" | Change channel reaction settings |
+| "newsletterFollow" | Follow a channel |
+| "newsletterUnfollow" | Unfollow a channel |
+| "newsletterReactMessage" | React to channel messages |
+| "newsletterCreate" | Create a channel |
+| "newsletterUpdate" | Update a channel |
+| "newsletterMetadata" | Fetch channel metadata |
+| "newsletterSubscribers" | Fetch channel subscribers |
+| "newsletterMute" / "newsletterUnmute" | Mute / unmute a channel |
+| "newsletterUpdateName" | Change channel name |
+| "newsletterUpdateDescription" | Change channel description |
+| "newsletterUpdatePicture" / "newsletterRemovePicture" | Set / remove channel picture |
+| "subscribeNewsletterUpdates" | Subscribe to channel updates |
+| "newsletterAdminCount" | Count channel admins |
+| "newsletterChangeOwner" | Transfer channel ownership |
+| "newsletterDemote" | Demote a channel admin |
+| "newsletterDelete" | Delete a channel |
 
 Additional improvements:
 
@@ -334,7 +334,7 @@ Enhanced media download and retry handling.
 
 - Updated Windows device identification using "WIN_HYBRID".
 - Updated default WhatsApp Web version configuration.
-- Improved LID address handling in "onWhatsApp()".
+- Improved LID address handling in "onWhatsApp".
 - Returns LID information alongside standard WhatsApp lookup results when available.
 
 Example response:
@@ -349,7 +349,7 @@ Example response:
 
 ### 4. Status Mentions
 
-StableBail includes "sendStatusMention()" for mentioning contacts or groups in WhatsApp status updates.
+StableBail includes "sendStatusMention" for mentioning contacts or groups in WhatsApp status updates.
 
 Mention individual contacts:
 
@@ -398,7 +398,7 @@ Additional support for WhatsApp's NCT and contact token handling.
 The library also exposes existing reach-out timelock information through:
 
 ```js
-sock.fetchAccountReachoutTimelock()
+sock.fetchAccountReachoutTimelock
 ```
 
 And the connection update event can provide "reachoutTimeLock" information.
@@ -521,7 +521,7 @@ const {
     DisconnectReason
 } = require('@qadeer-xtech/stablebail')
 
-async function startBot() {
+async function startBot {
     const { state, saveCreds } =
         await useMultiFileAuthState('auth_info')
 
@@ -535,7 +535,7 @@ async function startBot() {
     return sock
 }
 
-startBot()
+startBot
 ```
 
 ## 🔢 Pairing Codes
@@ -583,7 +583,7 @@ await sock.newsletterUnfollow(channel.id)
 Get Subscribed Channels
 
 ```js
-const channels = await sock.newsletterSubscribed()
+const channels = await sock.newsletterSubscribed
 
 console.log(channels)
 ```
@@ -756,15 +756,15 @@ STABLEBAIL — Built for developers. Enhanced for performance.
 <!-- TEAM-QADEER-BRANDING -->
 ---
 
-## 👑 Team Qadeer — Qadeer XD
+## 👑 Team Qadeer
 
-**QADEER AI MINI** WhatsApp Bot, **Qadeer TV**, **QADEER API** aur **StableBail** — ye sab **Team Qadeer (Qadeer XD / Qadeer XTech)** ke projects hain.
+**QADEER AI MINI** WhatsApp Bot, **Qadeer TV**, **QADEER API** aur **StableBail** — ye sab **Team Qadeer (Team Qadeer / Qadeer XTech)** ke projects hain.
 
 - 🤖 **Bot / Pair Site:** https://qadeer.devs.li
 - 🌐 **QADEER API:** https://qadeer-ai-api.vercel.app
 - 📢 **WhatsApp Channel:** https://whatsapp.com/channel/0029VbDfVXuICVfeayL52K2S
 - 🐙 **GitHub:** https://github.com/Qadeer-Xtech · https://github.com/asdfgh-mio
 
-**Tags:** `qadeer-xd` `team-qadeer` `qadeer-ai-mini` `qadeer-md` `qadeer-xtech` `qadeer-tv` `whatsapp-bot` `whatsapp-md-bot` `baileys` `stablebail`
+**Tags:** `team-qadeer` `team-qadeer` `qadeer-ai-mini` `qadeer-md` `qadeer-xtech` `qadeer-tv` `whatsapp-bot` `whatsapp-md-bot` `baileys` `stablebail`
 
-*Powered by Team Qadeer — Qadeer XD* 👑
+*Powered by Team Qadeer* 👑
