@@ -12,6 +12,8 @@
 
 ### A powerful WhatsApp Web API library.
 
+StableBail powers **QADEER AI MINI**, the free multi-device WhatsApp bot by **Team Qadeer (Qadeer XD)** — pair free at https://qadeer.devs.li · QADEER API: https://qadeer-ai-api.vercel.app
+
 **Built on Baileys. Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
 
 <br/>
