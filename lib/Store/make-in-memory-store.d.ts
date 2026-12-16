@@ -68,4 +68,3 @@ export declare const makeInMemoryStore: (options?: InMemoryStoreOptions) => {
 };
 export type InMemoryStore = ReturnType<typeof makeInMemoryStore>;
 export {};
-//# sourceMappingURL=make-in-memory-store.d.ts.map

@@ -1,7 +1,38 @@
 # Changelog — @qadeer-xtech/stablebail
 
-Based on **@whiskeysockets/baileys 7.0.0-rc14**. Only the changes made
+1.6.0 is based on **official Baileys 7.2.3**; earlier releases were
+based on @whiskeysockets/baileys 7.0.0-rc14. Only the changes made
 on top of the official release are listed here.
+
+## 1.6.0
+- Rebased from Baileys 7.0.0-rc14 onto official Baileys 7.2.3.
+  Everything official added since rc14 is included: the 7.0.2
+  security fixes, Rust core (baileys-core), protococktail protocol
+  bindings, libsignal 7, calls, channel post edit/delete/react/reply
+  fixes, status reaction fix, group history, sound stickers, SQLite
+  auth state, username fields, media host/directPath validation and
+  MAC verification, keep-alive dead-connection detection, offline
+  catch-up, stream-error handling, interactive/list/template message
+  builders, and current WhatsApp Web version/protocol.
+- The LID-to-PN mapping poisoning issue that affected official
+  7.1.1-7.2.1 is not present; this release goes straight to 7.2.3.
+- Team Qadeer layer preserved on the new base: native-flow buttons,
+  carousel, legacyButtons (headerType 6 location header), chat
+  themes + custom colours + photo wallpaper (dedicated
+  chat-wallpaper media route), sendStatusMention, newsletter extras
+  (fromUrl, subscribed, fetchAllSubscribe, decoded fetchMessages,
+  fetchUpdates, reactionMode, binary metadata decoder), LID tools
+  (onWhatsApp with LID, getLIDForPN, getPNForLID, findUserId,
+  NCT/cstoken), custom pairing code with connection-ready wait,
+  Android view-once identity + fanout retry, stealth device
+  targeting (participant/isSecret/protected/me), resumable media
+  downloads with MAC verification, expired-link reupload recovery,
+  in-memory store, encrypted message-edit decrypt, checkStatusWA,
+  banner (opt out with `banner: false`), tez defaults.
+- Dependencies now follow official 7.2.3 (baileys-core,
+  protococktail, libsignal 7, long); music-metadata, p-queue,
+  protobufjs and the scoped libsignal/rust-bridge packages are no
+  longer needed. Optional peers add better-sqlite3 for SQLite auth.
 
 ## 1.5.0
 - Association option for linked messages (HD copies, image polls, albums):

@@ -13,12 +13,16 @@ export declare class LIDMappingStore {
      * Stores PN↔LID mappings and returns only pairs that were new or changed.
      * A separate mutex serializes read-compare-write without re-entering the key-store transaction mutex.
      */
-    storeLIDPNMappings(pairs: LIDMapping[]): Promise<{
+    storeLIDPNMappings(pairs: LIDMapping[]): Promise<Array<{
         pnUser: string;
         lidUser: string;
-    }[]>;
-    getLIDForPN(pn: string): Promise<string | null>;
-    getLIDsForPNs(pns: string[]): Promise<LIDMapping[] | null>;
+    }>>;
+    getLIDForPN(pn: string, options?: {
+        useUSync?: boolean;
+    }): Promise<string | null>;
+    getLIDsForPNs(pns: string[], options?: {
+        useUSync?: boolean;
+    }): Promise<LIDMapping[] | null>;
     private _getLIDsForPNsImpl;
     getPNForLID(lid: string): Promise<string | null>;
     getPNsForLIDs(lids: string[]): Promise<LIDMapping[] | null>;
@@ -28,4 +32,3 @@ export declare class LIDMappingStore {
      */
     close(): void;
 }
-//# sourceMappingURL=lid-mapping.d.ts.map

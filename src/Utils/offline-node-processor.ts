@@ -1,6 +1,6 @@
 import type { BinaryNode } from '../WABinary'
 
-export type MessageType = 'message' | 'call' | 'receipt' | 'notification' | 'status'
+export type MessageType = 'message' | 'status' | 'call' | 'receipt' | 'notification'
 
 type OfflineNode = {
 	type: MessageType
@@ -40,43 +40,45 @@ export function makeOfflineNodeProcessor(
 		const promise = async () => {
 			let processedInBatch = 0
 
-			while (head < nodes.length && deps.isWsOpen()) {
-				const { type, node } = nodes[head++]!
+			try {
+				while (head < nodes.length && deps.isWsOpen()) {
+					const { type, node } = nodes[head++]!
 
-				const nodeProcessor = nodeProcessorMap.get(type)
+					const nodeProcessor = nodeProcessorMap.get(type)
 
-				if (!nodeProcessor) {
-					deps.onUnexpectedError(new Error(`unknown offline node type: ${type}`), 'processing offline node')
-					continue
+					if (!nodeProcessor) {
+						deps.onUnexpectedError(new Error(`unknown offline node type: ${type}`), 'processing offline node')
+						continue
+					}
+
+					try {
+						await nodeProcessor(node)
+					} catch (err) {
+						deps.onUnexpectedError(err as Error, `processing offline ${type}`)
+					}
+
+					processedInBatch++
+
+					// Yield to event loop after processing a batch
+					// This prevents blocking the event loop for too long when there are many offline nodes
+					if (processedInBatch >= batchSize) {
+						processedInBatch = 0
+						await deps.yieldToEventLoop()
+					}
 				}
-
-				await nodeProcessor(node).catch(err => deps.onUnexpectedError(err, `processing offline ${type}`))
-				processedInBatch++
-
-				// Yield to event loop after processing a batch
-				// This prevents blocking the event loop for too long when there are many offline nodes
-				if (processedInBatch >= batchSize) {
-					processedInBatch = 0
-					await deps.yieldToEventLoop()
+			} finally {
+				if (head >= nodes.length) {
+					nodes.length = 0
+					head = 0
+				} else if (head >= 1024 && head * 2 >= nodes.length) {
+					nodes.splice(0, head)
+					head = 0
 				}
+				isProcessing = false
 			}
-
-			// Release consumed entries in O(1); compact only after a substantial prefix is processed.
-			if (head >= nodes.length) {
-				nodes.length = 0
-				head = 0
-			} else if (head >= 1024 && head * 2 >= nodes.length) {
-				nodes.splice(0, head)
-				head = 0
-			}
-
-			isProcessing = false
 		}
 
-		promise().catch(error => {
-			isProcessing = false
-			deps.onUnexpectedError(error, 'processing offline nodes')
-		})
+		promise().catch(error => deps.onUnexpectedError(error, 'processing offline nodes'))
 	}
 
 	return { enqueue }

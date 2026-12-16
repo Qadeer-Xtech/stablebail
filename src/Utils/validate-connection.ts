@@ -1,6 +1,6 @@
 import { Boom } from '@hapi/boom'
 import { createHash } from 'crypto'
-import { proto } from '../../WAProto/index.js'
+import { proto } from 'protococktail'
 import {
 	KEY_BUNDLE_TYPE,
 	WA_ADV_ACCOUNT_SIG_PREFIX,
@@ -14,18 +14,12 @@ import { encodeBigEndian } from './generics'
 import { createSignalIdentity } from './signal'
 
 const getUserAgent = (config: SocketConfig): proto.ClientPayload.IUserAgent => {
-	// Hybrid (upstream Baileys values + Android device): the server
-	// delivers view-once media only to a device it recognises as mobile,
-	// so device must be 'Android' for .vv — but osVersion/osBuildNumber
-	// stay generic '0.1' (upstream values) so the pairing handshake does
-	// not fail with a 516 stream error (real Android versions break it).
+	// stablebail hybrid identity: Android device (view-once media is only
+	// delivered to a device recognised as mobile) with generic 0.1 OS
+	// values (real Android versions break the pairing handshake);
+	// non-Android tuples identify as Mac/MACOS (WEB companions are
+	// rejected since WhatsApp's November 2026 update).
 	const isAndroid = config.browser[1].toLocaleLowerCase().includes('android')
-	// Every non-Android tuple identifies as a Mac (platform MACOS,
-	// device 'Mac', real OS version/build): since WhatsApp's November
-	// 2026 update the server rejects Platform.WEB companions, so a
-	// Windows/Ubuntu tuple keeping WEB/'Desktop' can no longer pair.
-	// The Android branch above deliberately keeps our own values —
-	// they are the live-proven view-once combination.
 	return {
 		appVersion: {
 			primary: config.version[0],
@@ -47,9 +41,10 @@ const getUserAgent = (config: SocketConfig): proto.ClientPayload.IUserAgent => {
 	}
 }
 
+// WhatsApp closes a WEB client that claims DARWIN with a 428 before it sends a QR,
+// so macOS Desktop stays on WEB_BROWSER. The full sync request is in the device props.
 const PLATFORM_MAP = {
-	'Mac OS': proto.ClientPayload.WebInfo.WebSubPlatform.DARWIN,
-	Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN_HYBRID // stablebail 1.0.4 (official PR #2741): WIN32 retire ho gaya — server 428 se handshake band kar deta hai
+	Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN_HYBRID
 }
 
 const getWebInfo = (config: SocketConfig): proto.ClientPayload.IWebInfo => {
@@ -136,7 +131,7 @@ export const generateRegistrationNode = (
 			supportFbidBotChatHistory: true,
 			supportAddOnHistorySyncMigration: undefined,
 			supportMessageAssociation: true,
-			supportGroupHistory: false,
+			supportGroupHistory: true,
 			onDemandReady: undefined,
 			supportGuestChat: undefined
 		},

@@ -56,4 +56,3 @@ export type OfflineSyncTracker = {
     isActive: () => boolean;
 };
 export declare function makeOfflineSyncTracker(batchSize?: number): OfflineSyncTracker;
-//# sourceMappingURL=offline-sync.d.ts.map

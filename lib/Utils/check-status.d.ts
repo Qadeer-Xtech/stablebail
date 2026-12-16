@@ -39,4 +39,3 @@ export declare const parsePhoneNumberParts: (digits: string) => {
  * Uses throwaway credentials only — nothing about the caller is registered.
  */
 export declare const checkStatusWA: (phoneNumber: string, options?: CheckStatusOptions) => Promise<WAStatusResult>;
-//# sourceMappingURL=check-status.d.ts.map

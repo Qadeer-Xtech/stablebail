@@ -19,9 +19,12 @@ export class WebSocketClient extends AbstractSocketClient {
 	}
 
 	connect() {
-		if (this.socket) {
+		if (this.socket && this.socket.readyState !== WebSocket.CLOSED) {
 			return
 		}
+
+		// a previous connection that already closed: stop forwarding its events
+		this.socket?.removeAllListeners()
 
 		this.socket = new WebSocket(this.url, {
 			origin: DEFAULT_ORIGIN,
@@ -36,13 +39,13 @@ export class WebSocketClient extends AbstractSocketClient {
 		this.socket.setMaxListeners(0)
 		// Disable Nagle delays for frequent small ACK/control frames.
 		this.socket.on('open', () => {
-			const transport = this.socket as WebSocket & {
-				_socket?: { setNoDelay: (noDelay?: boolean) => void }
-			}
-			transport?._socket?.setNoDelay(true)
+			;(this.socket as any)?._socket?.setNoDelay(true)
 		})
 
-		const events = ['close', 'error', 'upgrade', 'message', 'open', 'ping', 'pong', 'unexpected-response']
+		// 'unexpected-response' is deliberately not forwarded: ws only aborts the handshake
+		// (and emits 'error' + 'close') when nothing listens to it, so re-emitting it would
+		// leave a non-101 upgrade stuck in CONNECTING forever
+		const events = ['close', 'error', 'upgrade', 'message', 'open', 'ping', 'pong']
 
 		for (const event of events) {
 			this.socket?.on(event, (...args: any[]) => this.emit(event, ...args))
@@ -51,6 +54,11 @@ export class WebSocketClient extends AbstractSocketClient {
 
 	async close() {
 		if (!this.socket) {
+			return
+		}
+
+		if (this.socket.readyState === WebSocket.CLOSED) {
+			this.socket = null
 			return
 		}
 

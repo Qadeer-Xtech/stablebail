@@ -12,8 +12,6 @@
 
 ### A powerful WhatsApp Web API library.
 
-StableBail powers **QADEER AI MINI**, the free multi-device WhatsApp bot by **Team Qadeer** — pair free at https://qadeer.devs.li · QADEER API: https://qadeer-ai-api.vercel.app
-
 **Built on Baileys. Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
 
 <br/>
@@ -51,9 +49,9 @@ StableBail powers **QADEER AI MINI**, the free multi-device WhatsApp bot by **Te
 
 <br/><br/>
 
-**Based on `@whiskeysockets/baileys 7.0.0-rc14` · MIT License**
+**Based on official Baileys 7.2.3 · MIT License**
 
-Current release: **v1.5.0** · Full test suite: **478/478 passing**
+Current release: **v1.6.0**
 
 </div>
 
@@ -179,10 +177,10 @@ const inner = m.message?.viewOnceMessage?.message
 
 ## Why StableBail instead of stock Baileys?
 
-Same API — StableBail is Baileys 7.0.0-rc14 plus reviewed fixes that
-upstream has not released yet:
+Same API — StableBail 1.6.0 is official Baileys 7.2.3 (security fixes,
+Rust core, current protocol) plus the Team Qadeer layer on top:
 
-| Area | Stock rc14 | StableBail |
+| Area | Stock Baileys | StableBail |
 |---|---|---|
 | Media reupload on 403/404/410 | broken | fixed (1.0.3) |
 | Stream drops ~50 min (status ack) | broken | fixed (1.0.7) |
@@ -265,7 +263,7 @@ For a smooth, error-free install, use these exact settings in your bot's "packag
 - Newsletter Enhancements — Improved channel messaging, media uploads, subscriptions, and metadata fetching.
 - Media Stream Fixes — Improved download error handling, media retries, and expired-link recovery.
 - Windows Hybrid Support — Updated device identification for modern WhatsApp connections.
-- LID Compatibility — Improved "onWhatsApp" support for LID-based addresses.
+- LID Compatibility — Improved "onWhatsApp()" support for LID-based addresses.
 - Status Mentions — Mention contacts and groups in WhatsApp status updates.
 - CSToken / NCT Support — Additional token handling for LID-addressed messaging.
 - Connection Banner — Optional branded startup banner.
@@ -288,28 +286,28 @@ Available methods:
 
 | Method | Description |
 | --- | --- |
-| "newsletterFromUrl" | Fetch channel information from an invite link |
-| "newsletterSubscribed" | Get subscribed channels |
-| "newsletterFetchAllSubscribe" | Fetch all subscribed channels |
-| "newsletterFetchMessages" | Retrieve channel messages |
-| "newsletterFetchUpdates" | Fetch views and reactions |
-| "newsletterReactionMode" | Change channel reaction settings |
-| "newsletterFollow" | Follow a channel |
-| "newsletterUnfollow" | Unfollow a channel |
-| "newsletterReactMessage" | React to channel messages |
-| "newsletterCreate" | Create a channel |
-| "newsletterUpdate" | Update a channel |
-| "newsletterMetadata" | Fetch channel metadata |
-| "newsletterSubscribers" | Fetch channel subscribers |
-| "newsletterMute" / "newsletterUnmute" | Mute / unmute a channel |
-| "newsletterUpdateName" | Change channel name |
-| "newsletterUpdateDescription" | Change channel description |
-| "newsletterUpdatePicture" / "newsletterRemovePicture" | Set / remove channel picture |
-| "subscribeNewsletterUpdates" | Subscribe to channel updates |
-| "newsletterAdminCount" | Count channel admins |
-| "newsletterChangeOwner" | Transfer channel ownership |
-| "newsletterDemote" | Demote a channel admin |
-| "newsletterDelete" | Delete a channel |
+| "newsletterFromUrl()" | Fetch channel information from an invite link |
+| "newsletterSubscribed()" | Get subscribed channels |
+| "newsletterFetchAllSubscribe()" | Fetch all subscribed channels |
+| "newsletterFetchMessages()" | Retrieve channel messages |
+| "newsletterFetchUpdates()" | Fetch views and reactions |
+| "newsletterReactionMode()" | Change channel reaction settings |
+| "newsletterFollow()" | Follow a channel |
+| "newsletterUnfollow()" | Unfollow a channel |
+| "newsletterReactMessage()" | React to channel messages |
+| "newsletterCreate()" | Create a channel |
+| "newsletterUpdate()" | Update a channel |
+| "newsletterMetadata()" | Fetch channel metadata |
+| "newsletterSubscribers()" | Fetch channel subscribers |
+| "newsletterMute()" / "newsletterUnmute()" | Mute / unmute a channel |
+| "newsletterUpdateName()" | Change channel name |
+| "newsletterUpdateDescription()" | Change channel description |
+| "newsletterUpdatePicture()" / "newsletterRemovePicture()" | Set / remove channel picture |
+| "subscribeNewsletterUpdates()" | Subscribe to channel updates |
+| "newsletterAdminCount()" | Count channel admins |
+| "newsletterChangeOwner()" | Transfer channel ownership |
+| "newsletterDemote()" | Demote a channel admin |
+| "newsletterDelete()" | Delete a channel |
 
 Additional improvements:
 
@@ -334,7 +332,7 @@ Enhanced media download and retry handling.
 
 - Updated Windows device identification using "WIN_HYBRID".
 - Updated default WhatsApp Web version configuration.
-- Improved LID address handling in "onWhatsApp".
+- Improved LID address handling in "onWhatsApp()".
 - Returns LID information alongside standard WhatsApp lookup results when available.
 
 Example response:
@@ -349,7 +347,7 @@ Example response:
 
 ### 4. Status Mentions
 
-StableBail includes "sendStatusMention" for mentioning contacts or groups in WhatsApp status updates.
+StableBail includes "sendStatusMention()" for mentioning contacts or groups in WhatsApp status updates.
 
 Mention individual contacts:
 
@@ -398,7 +396,7 @@ Additional support for WhatsApp's NCT and contact token handling.
 The library also exposes existing reach-out timelock information through:
 
 ```js
-sock.fetchAccountReachoutTimelock
+sock.fetchAccountReachoutTimelock()
 ```
 
 And the connection update event can provide "reachoutTimeLock" information.
@@ -521,7 +519,7 @@ const {
     DisconnectReason
 } = require('@qadeer-xtech/stablebail')
 
-async function startBot {
+async function startBot() {
     const { state, saveCreds } =
         await useMultiFileAuthState('auth_info')
 
@@ -535,7 +533,7 @@ async function startBot {
     return sock
 }
 
-startBot
+startBot()
 ```
 
 ## 🔢 Pairing Codes
@@ -583,7 +581,7 @@ await sock.newsletterUnfollow(channel.id)
 Get Subscribed Channels
 
 ```js
-const channels = await sock.newsletterSubscribed
+const channels = await sock.newsletterSubscribed()
 
 console.log(channels)
 ```
@@ -645,13 +643,15 @@ await sock.newsletterReactMessage(
 
 ## 📋 Version History
 
-Every version is a fix or a feature on top of Baileys 7.0.0-rc14 —
-nothing is removed that bots rely on. Full detail: [CHANGELOG.md](CHANGELOG.md)
+1.6.0 rebases the fork onto official Baileys 7.2.3; earlier versions
+were built on 7.0.0-rc14. Nothing is removed that bots rely on.
+Full detail: [CHANGELOG.md](CHANGELOG.md)
 
 | Version | What changed |
 |---|---|
-| **1.5.0** | HD media / image polls / albums (association option), group status sending, message secrets store, retry cache limit, view-once meta node. |
-| **1.4.0** | Fleet memory fix: one shared AsyncLocalStorage for all sockets. |
+| **1.6.0** | Rebased onto official Baileys 7.2.3: 7.0.2 security fixes, Rust core (baileys-core), protococktail protocol, libsignal 7, calls, channel post edit/delete/react/reply fixes, status reaction fix, group history, sound stickers, SQLite auth state, username fields, media host/MAC validation, offline catch-up. Team Qadeer layer kept: buttons/carousel/legacy buttons, chat themes + wallpaper, newsletter extras, LID tools, custom pairing code, Android view-once identity, stealth targeting, resumable media downloads, banner, checkStatusWA. |
+| **1.5.0** | Association option (HD/image polls/albums), group status, message secrets, bounded retry cache. |
+| **1.4.0** | Shared fleet transaction memory. |
 | **1.3.3** | Documentation release: complete README with the full code set (browser identity, view-once + `.vv` fanout, pairing, connection, all 24 newsletter methods, themes, stealth) and live npm download badges. No code changes from 1.3.2. Tests 478/478, 37 suites. |
 | **1.3.2** | Offline catch-up fixed: after reconnect, queued messages now drain properly instead of stalling past ~100 messages (upstream PR #2926 method, 10s safety timer; runs only during catch-up). Tests 478/478, 37 suites. |
 | **1.3.1** | Chat wallpaper from an image or link, with the theme/wallpaper helpers exported. Chat-theme test coverage added. |
@@ -752,55 +752,3 @@ STABLEBAIL — Built for developers. Enhanced for performance.
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0891B2,50:172554,100:080B18&height=110&section=footer" width="100%" alt="Footer"/>
 
 </div>
-
-<!-- TEAM-QADEER-BRANDING -->
-## 👑 Team Qadeer — Owner: Qadeer Khan
-
-**Qadeer Khan** is a full-stack developer from Pakistan and the founder of **Team Qadeer** — builder of **QADEER AI MINI** (free multi-device WhatsApp bot, 1000+ commands, multi-server pair system), the **QADEER API** platform (190 endpoints on Vercel), **Qadeer TV** (Pakistani Live TV Android app), **GitHub Manager** (Android app) and **StableBail** (WhatsApp Web API library on npm).
-
-Tech stack: JavaScript · Node.js · Python · Java (Android) · Express · MongoDB · Supabase · Heroku · Vercel · REST APIs.
-
-Also known as: **Qadeer AI bot** · **Qadeer AI free** · **Qadeer Khan bots** · **Qadeer ka bot** · **QADEER AI MINI** · **Team Qadeer** · **Qadeer-Xtech** — all owned and developed by **Qadeer Khan**.
-
-- 🤖 Bot (pair free): https://qadeer.devs.li
-- 🌐 QADEER API: https://qadeer-ai-api.vercel.app
-- 📢 WhatsApp Channel: https://whatsapp.com/channel/0029VbDfVXuICVfeayL52K2S
-- 🐙 GitHub: https://github.com/Qadeer-Xtech · https://github.com/asdfgh-mio
-
-Keywords: Qadeer Khan, Team Qadeer, Qadeer-Xtech, QADEER AI MINI, Qadeer AI bot, Qadeer AI free, Qadeer Khan bots, Qadeer ka bot, free WhatsApp bot, multi-device WhatsApp bot, full-stack developer, API platform, Android app developer.
-<!-- /TEAM-QADEER-BRANDING -->
-
----
-
-<!-- TEAM-QADEER-PRESENCE-START -->
-## 🌐 QADEER API — Public API Platform by Qadeer Khan (190 Endpoints + AI Models)
-
-**QADEER API** is the public API platform built and hosted by **Qadeer Khan (Team Qadeer)** on Vercel — **190 API endpoints** with one permanent **free API key** and a live **playground**: https://qadeer-ai-api.vercel.app
-
-- 🧠 **AI models API:** Ergo, DeepSeek, Gemini and GPT Luna chat/vision AI endpoints
-- ⬇️ **Downloader APIs:** YouTube, TikTok, Instagram, Facebook and media download endpoints
-- 🛠 **Tools APIs:** search, maker/logo, converter, utility, sports, TTS and developer tool endpoints
-- 🔑 **Free key + playground:** one public free key for all endpoints, test every API in the browser
-- ⚡ **Hosted on Vercel:** fast serverless API platform with rate limiting and encrypted transport
-
-## 🤖 QADEER AI MINI — Free Multi-Device WhatsApp Bot (1000+ Commands)
-
-**QADEER AI MINI** is the free multi-device WhatsApp bot by **Qadeer Khan (Team Qadeer)** — **1000+ commands**, pair free at https://qadeer.devs.li
-
-- 💬 **Command categories:** AI chat & AI image, downloaders (song/video/movie), group protection & admin tools, tools & utilities, HTML games, logo & maker, channel tools, search, converter, fonts, sports, TTS, DP/profile tools, owner settings
-- 🖥 **Multi-server cluster:** the bot runs 24/7 across a cluster of 7 live server nodes (Heroku server cluster) with a MongoDB database cluster for sessions and per-user settings
-- 🔗 **Pair system:** QR scan + pair code pairing, already-connected checks across all servers, automatic session restore after restarts
-- 🛡 **Admin panel:** live dashboard, channel/group control, ban system and user management
-- 🚀 **DevOps:** GitHub auto-deploy to every server node, one-commit updates, uptime monitoring and auto-reconnect
-
-## 📦 More Projects by Qadeer Khan — Team Qadeer
-
-- 📦 **StableBail** — WhatsApp Web API library published on npm, powering QADEER AI MINI: https://www.npmjs.com/package/@qadeer-xtech/stablebail
-- 📺 **Qadeer TV** — Pakistani live TV Android app with adaptive streaming and picture-in-picture
-- 📱 **GitHub Manager** — native Android GitHub client app
-- 📢 **Team Qadeer WhatsApp Channel:** https://whatsapp.com/channel/0029VbDfVXuICVfeayL52K2S
-
-**Owner: Qadeer Khan** · QADEER API has 190 endpoints with AI models (Ergo, DeepSeek, Gemini, GPT Luna).
-
-**Search names — all owned by Qadeer Khan:** Qadeer AI bot · Qadeer AI free · Qadeer Khan bots · Qadeer ka bot · QADEER AI MINI · QADEER API · Team Qadeer · Qadeer-Xtech · free WhatsApp bot · multi-device WhatsApp bot · public API platform · AI models API.
-<!-- TEAM-QADEER-PRESENCE-END -->

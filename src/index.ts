@@ -1,6 +1,16 @@
+/**
+ * Baileys is a TypeScript library for the WhatsApp Web API.
+ *
+ * - Documentation: https://baileys.wiki
+ * - Self-hosting checklist: https://baileys.wiki/production
+ * - Project status and maintainers: https://baileys.wiki/status
+ * - WhatsApp Web protobuf and MEX browser: https://sentinel.polymorfa.com
+ *
+ * @packageDocumentation
+ */
 import makeWASocket from './Socket/index'
 
-export * from '../WAProto/index.js'
+export { proto } from 'protococktail'
 export * from './Utils/index'
 export * from './Types/index'
 export * from './Defaults/index'
@@ -18,11 +28,14 @@ export {
 	buildChatWallpaperSetting,
 	setChatWallpaperImpl,
 	setChatWallpaperFromImageImpl,
-	type ChatThemeColorOptions,
-	type ChatWallpaperMedia,
-	type ChatWallpaperDeps,
-	type ChatWallpaperUploadDeps
+	sendStatusMentionImpl
 } from './Socket/messages-send'
-export default makeWASocket
-
+export type {
+	ChatThemeColorOptions,
+	ChatWallpaperDeps,
+	ChatWallpaperMedia,
+	ChatWallpaperUploadDeps,
+	StatusMentionDeps
+} from './Socket/messages-send'
 export * from './Store/make-in-memory-store'
+export default makeWASocket

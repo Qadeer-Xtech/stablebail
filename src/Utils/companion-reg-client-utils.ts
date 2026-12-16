@@ -24,11 +24,8 @@ const BROWSER_TO_COMPANION_WEB_CLIENT: Record<string, CompanionWebClientType> = 
 
 export const getCompanionWebClientType = (browser: WABrowserDescription): CompanionWebClientType => {
 	const [os, browserName] = browser
-	// Android uses browser-first order (['Chrome', 'Android', '15']) while
-	// desktop browsers use OS-first (['Windows', 'Chrome', ...]); the
-	// browser name is browser[0] for Android, browser[1] otherwise.
-	// Reporting OTHER_WEB_CLIENT (9) for Android makes WhatsApp reject
-	// pairing codes, so resolve the real browser name here.
+	// Android uses browser-first order (['Chrome', 'Android', '15']);
+	// reporting OTHER_WEB_CLIENT for Android makes WhatsApp reject pairing codes.
 	const name = browserName.toLocaleLowerCase().includes('android') ? os : browserName
 	if (name === 'Desktop') {
 		return os === 'Windows' ? CompanionWebClientType.UWP : CompanionWebClientType.ELECTRON
@@ -39,6 +36,29 @@ export const getCompanionWebClientType = (browser: WABrowserDescription): Compan
 
 export const getCompanionPlatformId = (browser: WABrowserDescription): string => {
 	return getCompanionWebClientType(browser).toString()
+}
+
+/** OS names WhatsApp is known to accept in `companion_platform_display`. */
+const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu']
+
+/**
+ * The platform fields of a pairing code request. WhatsApp answers it with bad-request when the display
+ * has a custom app name, so those fall back to `Chrome` and `Mac OS`. The linked device keeps the
+ * configured name, which is sent separately in the registration.
+ */
+export const getPairingCodePlatform = (browser: WABrowserDescription): { id: string; display: string } => {
+	const [os, browserName] = browser
+	// [name, 'Android', ''] is the Android companion, not a web browser
+	if (browserName.toLowerCase().includes('android')) {
+		return { id: getCompanionPlatformId(browser), display: `${os} (${browserName})` } // stablebail live-proven: 'Chrome (Android)'
+	}
+
+	const name =
+		browserName === 'Desktop' || Object.keys(BROWSER_TO_COMPANION_WEB_CLIENT).includes(browserName)
+			? browserName
+			: 'Chrome'
+	const knownOs = PAIRING_CODE_OS.includes(os) ? os : 'Mac OS'
+	return { id: getCompanionPlatformId([knownOs, name, browser[2]]), display: `${name} (${knownOs})` }
 }
 
 export const buildPairingQRData = (

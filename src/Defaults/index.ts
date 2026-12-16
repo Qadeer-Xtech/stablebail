@@ -1,10 +1,11 @@
-import { proto } from '../../WAProto/index.js'
+import { proto } from 'protococktail'
+import { dictVersion } from 'protococktail/binary'
 import { makeLibSignalRepository } from '../Signal/libsignal'
 import type { AuthenticationState, SocketConfig, WAVersion } from '../Types'
 import { Browsers } from '../Utils/browser-utils'
 import logger from '../Utils/logger'
 
-const version = [2, 3000, 1056491763] // stablebail 1.3.0: pin taza (@dnuzi/baileys 0.1.6 sync) — purana pin pairing khamoshi se fail karta hai (405 client_too_old)
+const version = [2, 3000, 1058448691]
 
 export const UNAUTHORIZED_CODES = [401, 403, 419]
 
@@ -29,7 +30,8 @@ export const STATUS_EXPIRY_SECONDS = 24 * 60 * 60
 export const PLACEHOLDER_MAX_AGE_SECONDS = 14 * 24 * 60 * 60
 
 export const NOISE_MODE = 'Noise_XX_25519_AESGCM_SHA256\0\0\0\0'
-export const DICT_VERSION = 3
+/** WABinary dictionary version (WAWapDict), from protococktail. */
+export const DICT_VERSION = dictVersion
 export const KEY_BUNDLE_TYPE = Buffer.from([5])
 export const NOISE_WA_HEADER = Buffer.from([87, 65, 6, DICT_VERSION]) // last is "DICT_VERSION"
 /** from: https://stackoverflow.com/questions/3809401/what-is-a-good-regular-expression-to-match-a-url */
@@ -52,39 +54,38 @@ export const PROCESSABLE_HISTORY_TYPES = [
 ]
 
 export const DEFAULT_CACHE_TTLS = {
-	SIGNAL_STORE: 15 * 60, // was 5 min → 15 min: fewer re-fetches on busy bots
-	MSG_RETRY: 60 * 60, // 1 hour (unchanged)
-	CALL_OFFER: 5 * 60, // 5 minutes (unchanged)
-	USER_DEVICES: 15 * 60 // was 5 min → 15 min: device list cached longer = faster sends
+	SIGNAL_STORE: 15 * 60, // stablebail: fewer re-fetches on busy bots
+	MSG_RETRY: 60 * 60, // 1 hour
+	CALL_OFFER: 5 * 60, // 5 minutes
+	USER_DEVICES: 15 * 60 // stablebail: device list cached longer = faster sends
 }
 
 export const DEFAULT_CONNECTION_CONFIG: SocketConfig = {
 	version: version as WAVersion,
 	browser: Browsers.androidPhone('Chrome'),
 	waWebSocketUrl: 'wss://web.whatsapp.com/ws/chat',
-	// TUNING: faster connect detection, shorter keepalive for bot responsiveness
-	connectTimeoutMs: 15_000, // was 20_000 — detect stalls faster
-	keepAliveIntervalMs: 20_000, // was 30_000 — ping more often, catch dead sockets sooner
+	connectTimeoutMs: 15_000,
+	keepAliveIntervalMs: 20_000,
 	logger: logger.child({ class: 'baileys' }),
 	emitOwnEvents: true,
-	defaultQueryTimeoutMs: 30_000, // was 60_000 — WMex queries (newsletter, group) rarely need >30s
+	defaultQueryTimeoutMs: 30_000,
 	customUploadHosts: [],
-	retryRequestDelayMs: 150, // was 250 — faster message retry
+	retryRequestDelayMs: 150,
 	maxMsgRetryCount: 5,
 	fireInitQueries: true,
 	auth: undefined as unknown as AuthenticationState,
 	markOnlineOnConnect: true,
-	syncFullHistory: false, // was true — bots don't need full history; saves RAM + startup time
+	syncFullHistory: false, // stablebail: bots don't need full history; saves RAM + startup time
 	patchMessageBeforeSending: msg => msg,
 	shouldSyncHistoryMessage: ({ syncType }: proto.Message.IHistorySyncNotification) => {
-		// Only sync recent + push_name; skip FULL and INITIAL_BOOTSTRAP for speed
 		return (
-			syncType === proto.HistorySync.HistorySyncType.RECENT || syncType === proto.HistorySync.HistorySyncType.PUSH_NAME
+			syncType === proto.HistorySync.HistorySyncType.RECENT ||
+			syncType === proto.HistorySync.HistorySyncType.PUSH_NAME
 		)
 	},
 	shouldIgnoreJid: () => false,
 	linkPreviewImageThumbnailWidth: 192,
-	transactionOpts: { maxCommitRetries: 10, delayBetweenTriesMs: 2000 }, // was 3000
+	transactionOpts: { maxCommitRetries: 10, delayBetweenTriesMs: 2000 },
 	generateHighQualityLinkPreview: false,
 	enableAutoSessionRecreation: true,
 	enableRecentMessageCache: true,
@@ -110,7 +111,8 @@ export const MEDIA_PATH_MAP: { [T in MediaType]?: string } = {
 	'product-catalog-image': '/product/image',
 	'md-app-state': '',
 	'md-msg-hist': '/mms/md-app-state',
-	'biz-cover-photo': '/pps/biz-cover-photo'
+	'biz-cover-photo': '/pps/biz-cover-photo',
+	'group-history': '/mms/group-history'
 }
 
 export const NEWSLETTER_MEDIA_PATH_MAP: { [T in MediaType]?: string } = {
@@ -145,7 +147,17 @@ export const MEDIA_HKDF_KEY_MAPPING = {
 	'product-catalog-image': '',
 	'payment-bg-image': 'Payment Background',
 	ptv: 'Video',
-	'biz-cover-photo': 'Image'
+	'biz-cover-photo': 'Image',
+	/** group message history bundle; its HKDF info is this exact string, see MEDIA_HKDF_INFO_OVERRIDES */
+	'group-history': 'Group History'
+}
+
+/**
+ * Media types whose HKDF info is not of the form `WhatsApp <name> Keys`.
+ * WA Web: WAWebCryptoMediaTypeInfo returns "Group History" for MEDIA_TYPES.GROUP_HISTORY.
+ */
+export const MEDIA_HKDF_INFO_OVERRIDES: { [T in keyof typeof MEDIA_HKDF_KEY_MAPPING]?: string } = {
+	'group-history': 'Group History'
 }
 
 export type MediaType = keyof typeof MEDIA_HKDF_KEY_MAPPING
@@ -156,6 +168,12 @@ export const MEDIA_KEYS = Object.keys(MEDIA_PATH_MAP) as MediaType[]
 export const HISTORY_SYNC_PAUSED_TIMEOUT_MS = 120_000
 
 export const MIN_PREKEY_COUNT = 5
+
+/** stanzas asked for in each offline_batch request during the offline catch-up */
+export const OFFLINE_BATCH_SIZE = 100
+
+/** quiet time after the last offline stanza before the next batch is requested, same as WA Web's WAWebOfflineHandler (E = 100) */
+export const OFFLINE_BATCH_DEBOUNCE_MS = 100
 
 export const INITIAL_PREKEY_COUNT = 812
 

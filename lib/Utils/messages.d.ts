@@ -1,6 +1,6 @@
+import { proto } from 'protococktail';
 import { type Transform } from 'stream';
-import { proto } from '../../WAProto/index.js';
-import type { AnyMediaMessageContent, AnyMessageContent, MessageContentGenerationOptions, MessageGenerationOptions, MessageGenerationOptionsFromContent, MessageUserReceipt, WAButtonsCard, WAMessage, WAMessageContent, WAMessageKey, WANativeFlowButton } from '../Types/index.js';
+import type { AnyMediaMessageContent, AnyMessageContent, MessageContentGenerationOptions, MessageGenerationOptions, MessageGenerationOptionsFromContent, MessageUserReceipt, WAMediaUpload, WAMessage, WAMessageContent, WAMessageKey } from '../Types/index.js';
 import type { ILogger } from './logger.js';
 import { type MediaDownloadOptions } from './messages-media.js';
 type ExtractByKey<T, K extends PropertyKey> = T extends Record<K, any> ? T : never;
@@ -10,7 +10,7 @@ type ExtractByKey<T, K extends PropertyKey> = T extends Record<K, any> ? T : nev
  * @returns the URL, eg. https://google.com
  */
 export declare const extractUrlFromText: (text: string) => string | undefined;
-export declare const generateLinkPreviewIfRequired: (text: string, getUrlInfo: MessageGenerationOptions["getUrlInfo"], logger: MessageGenerationOptions["logger"]) => Promise<import("../Types/index.js").WAUrlInfo | undefined>;
+export declare const generateLinkPreviewIfRequired: (text: string, getUrlInfo: MessageGenerationOptions["getUrlInfo"], logger: MessageGenerationOptions["logger"]) => Promise<import("../index.js").WAUrlInfo | undefined>;
 export declare const prepareWAMessageMedia: (message: AnyMediaMessageContent, options: MessageContentGenerationOptions) => Promise<proto.Message>;
 export declare const prepareDisappearingMessageSettingContent: (ephemeralExpiration?: number) => proto.Message;
 /**
@@ -20,6 +20,152 @@ export declare const prepareDisappearingMessageSettingContent: (ephemeralExpirat
  */
 export declare const generateForwardMessageContent: (message: WAMessage, forceForward?: boolean) => proto.IMessage;
 export declare const hasNonNullishProperty: <K extends PropertyKey>(message: AnyMessageContent, key: K) => message is ExtractByKey<AnyMessageContent, K>;
+export type WAListRow = {
+    /** small bold header shown above the row title */
+    header?: string;
+    title: string;
+    description?: string;
+    /** id sent back when the user taps this row */
+    id: string;
+};
+export type WAListSection = {
+    title?: string;
+    highlightLabel?: string;
+    rows: WAListRow[];
+};
+/**
+ * A native-flow button of an interactive (buttons) message.
+ * Any extra WhatsApp parameter can be passed through `params`;
+ * it is merged into the button's params JSON.
+ */
+export type WANativeFlowButton = {
+    type: 'reply';
+    displayText: string;
+    id: string;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'url';
+    displayText: string;
+    url: string;
+    merchantUrl?: string;
+    webviewInteraction?: boolean;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'call';
+    displayText: string;
+    id?: string;
+    phoneNumber?: string;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'copy';
+    displayText: string;
+    copyCode: string;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reminder';
+    displayText: string;
+    id: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'cancelReminder';
+    displayText: string;
+    id: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'address';
+    displayText: string;
+    id: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'location';
+    params?: Record<string, unknown>;
+} | {
+    type: 'list';
+    title?: string;
+    sections: WAListSection[];
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'flow';
+    displayText: string;
+    flowId: string;
+    /** flow session token; a random one is generated when omitted */
+    flowToken?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'catalog';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reviewAndPay';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reviewOrder';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'orderDetails';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'paymentStatus';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'transactionDetails';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    name: string;
+    params?: Record<string, unknown>;
+};
+/** One interactive card: body/footer/header + native-flow buttons */
+export type WAButtonsCard = {
+    text?: string;
+    footer?: string;
+    title?: string;
+    subtitle?: string;
+    image?: WAMediaUpload;
+    video?: WAMediaUpload;
+    document?: WAMediaUpload;
+    fileName?: string;
+    mimetype?: string;
+    buttons: WANativeFlowButton[];
+    /** native-flow message params, e.g. limited_time_offer, bottom_sheet, tap_target_configuration */
+    messageParams?: Record<string, unknown>;
+};
+export type ButtonsContent = WAButtonsCard;
+export type CarouselContent = {
+    text?: string;
+    footer?: string;
+    carousel: {
+        /** every card must carry image or video media in its header */
+        cards: WAButtonsCard[];
+    };
+};
+export type WALegacyButton = {
+    id: string;
+    displayText: string;
+};
+export type LegacyButtonsContent = {
+    text?: string;
+    footer?: string;
+    title?: string;
+    subtitle?: string;
+    image?: WAMediaUpload;
+    video?: WAMediaUpload;
+    document?: WAMediaUpload;
+    fileName?: string;
+    mimetype?: string;
+    /** jpeg thumbnail (Buffer or base64) for the location-style header used when no media is attached */
+    thumbnail?: string | Buffer;
+    legacyButtons: WALegacyButton[];
+};
 type NativeFlowButtonProto = proto.Message.InteractiveMessage.NativeFlowMessage.INativeFlowButton;
 /** Convert one friendly button definition into its native-flow wire form. */
 export declare const buildNativeFlowButton: (btn: WANativeFlowButton) => NativeFlowButtonProto;
@@ -93,4 +239,3 @@ export declare const downloadMediaMessage: <Type extends "buffer" | "stream">(me
 /** Checks whether the given message is a media message; if it is returns the inner content */
 export declare const assertMediaContent: (content: proto.IMessage | null | undefined) => proto.Message.IVideoMessage | proto.Message.IImageMessage | proto.Message.IAudioMessage | proto.Message.IDocumentMessage | proto.Message.IStickerMessage;
 export {};
-//# sourceMappingURL=messages.d.ts.map
