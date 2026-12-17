@@ -59,11 +59,59 @@ on top of the official release are listed here.
   view-once + fanout, pairing, connection, all 24 newsletter methods, chat
   themes, stealth targeting) with live npm badges. No code changes from 1.3.2.
 
+## 1.3.2
+- Offline catch-up fixed: after reconnect, queued messages now drain
+  properly instead of stalling past ~100 messages (upstream PR #2926
+  method, 10s safety timer; runs only during catch-up).
+  Tests 478/478, 37 suites.
+
+## 1.3.1
+- Chat wallpaper from an image or link, with the theme/wallpaper
+  helpers exported. Chat-theme test coverage added.
+
+## 1.3.0
+- Resumable media downloads (Range resume, even multi-GB files);
+  native streaming, lighter memory.
+- New button kinds (Flow, Catalog, Review & Pay, Review Order,
+  Order Details, Payment Status, Transaction Details) plus button
+  icons and merchant URL.
+- Custom pairing codes.
+- WhatsApp Web pin `[2, 3000, 1056491763]`.
+
 ## 1.2.0
 - New: chat themes — set a chat's theme (preset themes and custom colors).
 - New: stealth device targeting for 1-to-1 sends (recipient-only,
   primary-device-only, and companion-excluding delivery).
 - Includes the full 1.1.x line (interactive carousel, channel fixes).
+
+## 1.1.3
+- Native buttons and lists inside `sendMessage` — no `relayMessage`,
+  no helper library.
+
+## 1.1.2
+- Clean-up release: experimental channel helpers from 1.1.0/1.1.1
+  removed again — only the proven set stays (channel metadata
+  decoder + view-once fix).
+
+## 1.1.1
+- Channel followers/invites binary decoders fixed.
+
+## 1.1.0
+- Channel followers list, insights, pending invites and
+  `resolveUsername`; view-once fix documented in the README.
+
+## 1.0.16
+- Channel binary decoder — channel data sent in binary is decoded
+  (name, followers, description, picture) instead of crashing.
+
+## 1.0.15
+- Channel metadata (MEX) fixes — groundwork for the 1.0.16 binary
+  decoder.
+
+## 1.0.14
+- Linked-device setup: non-Android identities present as macOS; the
+  Android branch is unchanged — it is the proven view-once
+  combination.
 
 ## 1.0.13
 - Status fix: WhatsApp now delivers statuses as dedicated `<status>`
