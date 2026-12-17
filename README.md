@@ -6,13 +6,13 @@
 
 <br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=650&lines=WhatsApp+Web+API+Library;Enhanced+Baileys+Architecture;Built+for+Developers;Engineered+by+Team+Qadeer" alt="Typing animation"/>
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=650&lines=WhatsApp+Web+API+Library;Fast+And+Stable+Engine;Built+for+Developers;Engineered+by+Team+Qadeer" alt="Typing animation"/>
 
 <br/>
 
 ### A powerful WhatsApp Web API library.
 
-**Built on Baileys. Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
+**Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
 
 <br/>
 
@@ -49,7 +49,7 @@
 
 <br/><br/>
 
-**Based on official Baileys 7.2.3 · MIT License**
+**MIT License**
 
 Current release: **v1.6.0**
 
@@ -138,7 +138,7 @@ const {
 	default: makeWASocket,
 	Browsers,
 	useMultiFileAuthState
-} = require('@whiskeysockets/baileys')
+} = require('@qadeer-xtech/stablebail')
 
 const getBrowserIdentity = (registered) =>
 	registered ? Browsers.androidPhone('Chrome') : Browsers.macOS('Safari')
@@ -175,12 +175,12 @@ const inner = m.message?.viewOnceMessage?.message
     ?? m.message?.viewOnceMessageV2Extension?.message
 ```
 
-## Why StableBail instead of stock Baileys?
+## Why StableBail?
 
-Same API — StableBail 1.6.0 is official Baileys 7.2.3 (security fixes,
-Rust core, current protocol) plus the Team Qadeer layer on top:
+Same familiar API — StableBail 1.6.0 brings security fixes, a Rust
+core and the current protocol, plus the Team Qadeer layer on top:
 
-| Area | Stock Baileys | StableBail |
+| Area | Stock Library | StableBail |
 |---|---|---|
 | Media reupload on 403/404/410 | broken | fixed (1.0.3) |
 | Stream drops ~50 min (status ack) | broken | fixed (1.0.7) |
@@ -198,7 +198,7 @@ Rust core, current protocol) plus the Team Qadeer layer on top:
 
 Full per-version list: [CHANGELOG.md](CHANGELOG.md) · Plans: [ROADMAP.md](ROADMAP.md) · Runnable samples: [examples/](examples/)
 
-## Switching from official Baileys (1 minute)
+## Switching in 1 minute
 
 Change only the dependency line — your code stays the same:
 
@@ -206,7 +206,7 @@ Change only the dependency line — your code stays the same:
 "@whiskeysockets/baileys": "npm:@qadeer-xtech/stablebail@latest"
 ```
 
-Designed for developers who need a familiar Baileys-compatible API with extra functionality and a smoother development experience.
+Designed for developers who need a familiar API with extra functionality and a smoother development experience.
 
 ## TypeScript source
 
@@ -223,7 +223,7 @@ declarations were completed so the types match the shipped JS.)
 npm install @qadeer-xtech/stablebail
 ```
 
-## Use as Official Baileys Replacement
+## Use as a Drop-in Replacement
 
 To use StableBail without changing your existing import paths, add this alias to your "package.json":
 
@@ -235,7 +235,7 @@ To use StableBail without changing your existing import paths, add this alias to
 }
 ```
 
-This allows existing Baileys-based projects to use StableBail while keeping their original package imports.
+This allows existing projects to use StableBail while keeping their original package imports.
 
 ## ✅ Recommended Settings for Bot Projects
 
@@ -259,7 +259,7 @@ For a smooth, error-free install, use these exact settings in your bot's "packag
 
 ## ✨ Key Features
 
-- Baileys-Compatible API — Familiar socket methods and existing Baileys workflow.
+- Familiar API — Socket methods and workflow your bot already uses.
 - Newsletter Enhancements — Improved channel messaging, media uploads, subscriptions, and metadata fetching.
 - Media Stream Fixes — Improved download error handling, media retries, and expired-link recovery.
 - Windows Hybrid Support — Updated device identification for modern WhatsApp connections.
@@ -268,7 +268,7 @@ For a smooth, error-free install, use these exact settings in your bot's "packag
 - CSToken / NCT Support — Additional token handling for LID-addressed messaging.
 - Connection Banner — Optional branded startup banner.
 - Improved Stability — Additional fixes for connection handling and media operations.
-- Chat Themes & Wallpaper — Set official WhatsApp chat themes (preset schemes or your own solid colour) and chat wallpapers (1.2.0 / 1.3.1).
+- Chat Themes & Wallpaper — Set WhatsApp chat themes (preset schemes or your own solid colour) and chat wallpapers (1.2.0 / 1.3.1).
 - Resumable Downloads — An interrupted media download resumes from the exact break point instead of starting over (1.3.0).
 - Custom Pairing Codes — Link a number with your own 8-character pairing code (1.3.0).
 - Stealth Device Targeting — Choose exactly which devices a 1-to-1 message is delivered to (1.2.0).
@@ -463,7 +463,7 @@ exactly the same bytes as before.
 
 ### 8. Chat Themes & Wallpaper (new in 1.2.0 / 1.3.1)
 
-Set the official WhatsApp chat theme for any chat or group — preset
+Set the WhatsApp chat theme for any chat or group — preset
 colour schemes or your own solid colour — using WhatsApp's own
 `CHAT_THEME_SETTING` protocol message:
 
@@ -551,7 +551,7 @@ console.log(code) // enter this on the phone: Link with phone number instead
 Companions register with an **Android phone identity by default**
 (`Browsers.androidPhone`), so pairing works and view-once media is
 delivered — see the Browser identity setup above. The WhatsApp Web
-version pin is `[2, 3000, 1056491763]` — an old pin fails pairing
+version pin is `[2, 3000, 1058448691]` — an old pin fails pairing
 silently (`405 client_too_old`).
 
 ## 📡 Newsletter Examples
@@ -682,12 +682,12 @@ Full detail: [CHANGELOG.md](CHANGELOG.md)
 ## ⚙️ Compatibility
 
 - Node.js environment
-- Baileys-compatible socket workflow
-- Existing Baileys-based bot projects
+- Familiar socket workflow
+- Existing bot projects
 - Multi-file authentication
 - WhatsApp Web connection workflows
 
-StableBail is designed to minimize migration work for existing Baileys users. However, custom methods and options are specific to this package.
+StableBail is designed to minimize migration work for existing users. However, custom methods and options are specific to this package.
 
 ## ⚠️ Important Notes
 
@@ -707,12 +707,11 @@ ships with the package and carries a (non-binding) credit request.
 
 ## Dependencies
 
-The two core dependencies are faithful republishes under the same
-scope, with code **byte-identical** to upstream (proof in each
-repo's DIFF.md):
+Core runtime dependencies (installed automatically with the package):
 
-- [@qadeer-xtech/libsignal](https://github.com/Qadeer-Xtech/libsignal) — of official libsignal 6.0.0
-- [@qadeer-xtech/whatsapp-rust-bridge](https://github.com/Qadeer-Xtech/whatsapp-rust-bridge) — of official whatsapp-rust-bridge 0.5.4
+- `baileys-core` — Rust core for the binary protocol, Noise and Signal
+- `libsignal` — Signal sessions and sender keys
+- `protococktail` — protocol definitions, kept current automatically
 
 ## 🖤 Credits
 

@@ -2,7 +2,7 @@
   "name": "@qadeer-xtech/stablebail",
   "type": "module",
   "version": "1.6.0",
-  "description": "Stable Baileys fork by Team Qadeer \u2014 official Baileys 7.2.3 base with buttons, carousel, legacy buttons, chat themes, wallpaper, newsletter extras, LID tools and resumable media downloads",
+  "description": "StableBail by Team Qadeer \u2014 fast, stable WhatsApp Web API library with buttons, carousel, legacy buttons, chat themes, wallpaper, newsletter extras, LID tools and resumable media downloads",
   "keywords": [
     "whatsapp",
     "automation",
