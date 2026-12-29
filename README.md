@@ -51,7 +51,7 @@
 
 **MIT License**
 
-Current release: **v1.6.1**
+Current release: **v1.7.0**
 
 </div>
 
