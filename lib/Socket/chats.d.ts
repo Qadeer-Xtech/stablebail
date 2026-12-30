@@ -27,12 +27,9 @@ export declare const makeChatsSocket: (config: SocketConfig) => {
     notificationMutex: {
         mutex<T>(code: () => Promise<T> | T): Promise<T>;
     };
+    findUserId: (pnLid: string) => Promise<{ lid?: string; phoneNumber?: string }>;
     fetchPrivacySettings: (force?: boolean) => Promise<{
         [_: string]: string;
-    }>;
-    findUserId: (pnLid: string) => Promise<{
-        lid?: string;
-        phoneNumber?: string;
     }>;
     upsertMessage: (msg: WAMessage, type: MessageUpsertType) => Promise<void>;
     appPatch: (patchCreate: WAPatchCreate) => Promise<void>;
@@ -130,12 +127,7 @@ export declare const makeChatsSocket: (config: SocketConfig) => {
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
         exists: boolean;
-        lid?: string;
     }[] | undefined>;
-    getLIDForPN: (pn: string, options?: {
-        useUSync?: boolean;
-    }) => Promise<string | null>;
-    getPNForLID: (lid: string) => Promise<string | null>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 };

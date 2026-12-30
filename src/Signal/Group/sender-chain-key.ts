@@ -1,4 +1,4 @@
-import { calculateMAC } from './legacy-crypto'
+import { calculateMAC } from 'libsignal/src/crypto'
 import { SenderMessageKey } from './sender-message-key'
 
 export class SenderChainKey {

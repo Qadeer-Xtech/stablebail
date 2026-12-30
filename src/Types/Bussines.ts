@@ -1,4 +1,4 @@
-import type { proto } from 'protococktail'
+import type { proto } from '../../WAProto'
 
 export type DayOfWeekBussines = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'
 

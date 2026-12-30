@@ -2,7 +2,6 @@ export * from './generics.js';
 export * from './decode-wa-message.js';
 export * from './messages.js';
 export * from './interactive-messages.js';
-export { buildNativeFlowButton } from './messages.js';
 export * from './messages-media.js';
 export * from './validate-connection.js';
 export * from './crypto.js';
@@ -33,4 +32,4 @@ export { computeCsToken, issueTcTokenIfNeeded, readTcToken } from './tc-token-ut
 export * from './decrypt-message-edit.js';
 export * from './banner.js';
 export * from './check-status.js';
-export { OFFLINE_TIMER_MS, makeOfflineSyncTracker, type OfflineSyncTracker } from './offline-sync.js';
+export * from './offline-sync.js';

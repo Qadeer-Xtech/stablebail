@@ -1,4 +1,4 @@
-import { proto } from 'protococktail';
+import { proto } from '../../WAProto/index.js';
 export type MessageEditContext = {
     originalSenderJid: string;
     originalMsgId: string;

@@ -1,5 +1,4 @@
 import { Boom } from '@hapi/boom';
-import { proto } from 'protococktail';
 import type { SocketConfig, WAMediaUpload } from '../Types/index.js';
 import type { NewsletterMetadata, NewsletterUpdate } from '../Types/index.js';
 export declare const makeNewsletterSocket: (config: SocketConfig) => {
@@ -10,8 +9,9 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     }>;
     newsletterSubscribed: () => Promise<unknown>;
     newsletterFetchAllSubscribe: () => Promise<unknown>;
-    newsletterMetadata: (type: "invite" | "jid", key: string) => Promise<NewsletterMetadata | null>;
     newsletterFromUrl: (url: string) => Promise<NewsletterMetadata | null>;
+    newsletterReactionMode: (jid: string, mode: string) => Promise<unknown>;
+    newsletterMetadata: (type: "invite" | "jid", key: string) => Promise<NewsletterMetadata | null>;
     newsletterFollow: (jid: string) => Promise<unknown>;
     newsletterUnfollow: (jid: string) => Promise<unknown>;
     newsletterMute: (jid: string) => Promise<unknown>;
@@ -20,17 +20,9 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     newsletterUpdateDescription: (jid: string, description: string) => Promise<unknown>;
     newsletterUpdatePicture: (jid: string, content: WAMediaUpload) => Promise<unknown>;
     newsletterRemovePicture: (jid: string) => Promise<unknown>;
-    newsletterReactionMode: (jid: string, mode: string) => Promise<unknown>;
     newsletterReactMessage: (jid: string, serverId: string, reaction?: string) => Promise<void>;
-    newsletterFetchMessages: (typeOrJid: string, keyOrCount: string | number, count?: number | undefined, after?: number | undefined, before?: number | undefined) => Promise<any>;
-    newsletterFetchUpdates: (jid: string, count?: number, after?: number, since?: number) => Promise<{
-        server_id: string;
-        views: number;
-        reactions: {
-            count: number;
-            code: string;
-        }[];
-    }[]>;
+    newsletterFetchMessages: (typeOrJid: string, keyOrCount: string | number, count?: number, after?: number, before?: number) => Promise<any>;
+    newsletterFetchUpdates: (jid: string, count?: number, after?: number, since?: number) => Promise<{ server_id: string; views: number; reactions: { count: number; code: string }[] }[]>;
     subscribeNewsletterUpdates: (jid: string) => Promise<{
         duration: string;
     } | null>;
@@ -60,7 +52,7 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     groupRevokeInvite: (jid: string) => Promise<string | undefined>;
     groupAcceptInvite: (code: string) => Promise<string | undefined>;
     groupRevokeInviteV4: (groupJid: string, invitedJid: string) => Promise<boolean>;
-    groupAcceptInviteV4: (key: string | import("../index.js").WAMessageKey, inviteMessage: proto.Message.IGroupInviteMessage) => Promise<any>;
+    groupAcceptInviteV4: (key: string | import("../index.js").WAMessageKey, inviteMessage: import("protococktail").proto.Message.IGroupInviteMessage) => Promise<any>;
     groupGetInviteInfo: (code: string) => Promise<import("../index.js").GroupMetadata>;
     groupToggleEphemeral: (jid: string, ephemeralExpiration: number) => Promise<void>;
     groupSettingUpdate: (jid: string, setting: "announcement" | "not_announcement" | "locked" | "unlocked") => Promise<void>;
@@ -88,10 +80,6 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     };
     fetchPrivacySettings: (force?: boolean) => Promise<{
         [_: string]: string;
-    }>;
-    findUserId: (pnLid: string) => Promise<{
-        lid?: string;
-        phoneNumber?: string;
     }>;
     upsertMessage: (msg: import("../index.js").WAMessage, type: import("../index.js").MessageUpsertType) => Promise<void>;
     appPatch: (patchCreate: import("../index.js").WAPatchCreate) => Promise<void>;
@@ -123,7 +111,7 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     resyncAppState: (collections: readonly ("critical_unblock_low" | "regular_high" | "regular_low" | "critical_block" | "regular")[], isInitialSync: boolean) => Promise<void>;
     chatModify: (mod: import("../index.js").ChatModification, jid: string) => Promise<void>;
     cleanDirtyBits: (type: "account_sync" | "groups", fromTimestamp?: number | string) => Promise<void>;
-    addOrEditContact: (jid: string, contact: proto.SyncActionValue.IContactAction) => Promise<void>;
+    addOrEditContact: (jid: string, contact: import("protococktail").proto.SyncActionValue.IContactAction) => Promise<void>;
     removeContact: (jid: string) => Promise<void>;
     placeholderResendCache: import("../index.js").CacheStore;
     getAgents: () => Promise<import("../index.js").BusinessAgent[]>;
@@ -189,12 +177,7 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
         exists: boolean;
-        lid?: string;
     }[] | undefined>;
-    getLIDForPN: (pn: string, options?: {
-        useUSync?: boolean;
-    }) => Promise<string | null>;
-    getPNForLID: (lid: string) => Promise<string | null>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 };

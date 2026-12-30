@@ -84,6 +84,4 @@ type TcTokenIssuanceSocket = TcTokenSocket & {
 export declare function readTcToken(sock: TcTokenSocket, jid: string, logger?: ILogger): Promise<Uint8Array | undefined>;
 /** Issue a trusted-contact token after a send if the peer is eligible and the token is due. */
 export declare function issueTcTokenIfNeeded(sock: TcTokenIssuanceSocket, jid: string, logger?: ILogger): Promise<void>;
-/** Client-side fallback token when the recipient hasn't issued a tctoken. Mirrors WA Web genCsTokenBody. */
-export declare function computeCsToken(nctSalt: Uint8Array, recipientLid: string): Uint8Array;
 export {};

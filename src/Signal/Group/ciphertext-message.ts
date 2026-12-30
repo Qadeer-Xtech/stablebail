@@ -1,4 +1,3 @@
-import './legacy-crypto'
 export class CiphertextMessage {
 	readonly UNSUPPORTED_VERSION: number = 1
 	readonly CURRENT_VERSION: number = 3

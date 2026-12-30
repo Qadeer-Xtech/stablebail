@@ -1,4 +1,10 @@
 import type { AuthenticationState } from '../Types/index.js';
+/**
+ * Error thrown by {@link useMultiFileAuthState} when a JSON file on disk is
+ * present but cannot be parsed — usually the result of a torn write from a
+ * crash mid-rewrite. The original parse error is attached via `cause` and the
+ * offending path is exposed so operators can recover the file.
+ */
 export declare class AuthFileCorruptError extends Error {
     readonly path: string;
     readonly cause: unknown;

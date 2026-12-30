@@ -1,5 +1,5 @@
-import { proto } from 'protococktail'
-import type { BaileysEventMap, Contact } from '../Types'
+import { proto } from '../../WAProto/index.js'
+import type { BaileysEventEmitter, BaileysEventMap, Contact } from '../Types'
 import { isLidUser, isPnUser } from '../WABinary'
 import type { ILogger } from './logger'
 
@@ -64,12 +64,7 @@ export const processContactAction = (
 	return results
 }
 
-interface ContactEventSink {
-	emit(event: 'contacts.upsert', data: ContactsUpsertResult['data']): boolean
-	emit(event: 'lid-mapping.update', data: LidMappingUpdateResult['data']): boolean
-}
-
-export const emitSyncActionResults = (ev: ContactEventSink, results: SyncActionResult[]): void => {
+export const emitSyncActionResults = (ev: BaileysEventEmitter, results: SyncActionResult[]): void => {
 	for (const result of results) {
 		if (result.event === 'contacts.upsert') {
 			ev.emit('contacts.upsert', result.data)

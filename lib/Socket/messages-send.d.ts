@@ -152,7 +152,7 @@ export type PendingNewsletterAck = {
 };
 export declare const newsletterAckKey: (jid: string, id: string) => string;
 export declare const messageAckKey: (jid: string, id: string) => string;
-export declare const makeMessagesSocket: (config: SocketConfig, pendingMessageAcks?: Map<string, PendingNewsletterAck>, newsletterServerIds?: LRUCache<string, string>, sentMessageRecipients?: LRUCache<string, Set<string>>) => {
+export declare const makeMessagesSocket: (config: SocketConfig, pendingMessageAcks?: Map<string, PendingNewsletterAck>, newsletterServerIds?: LRUCache<string, string>) => {
     userDevicesCache: import("../index.js").PossiblyExtendedCacheStore | NodeCache<JidWithDevice[]>;
     devicesMutex: {
         mutex<T>(code: () => Promise<T> | T): Promise<T>;

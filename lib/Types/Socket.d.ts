@@ -55,6 +55,8 @@ export type RecentMessageCacheOptions = {
     ttlMs?: number;
 };
 export type SocketConfig = {
+    /** stablebail: print the Team Qadeer banner once on connect (default true) */
+    banner?: boolean;
     /** Served status_infra_1_1_session_split: disabled, receiver, sender, forced.
      * Without a callback, only explicit status session metadata is honored. */
     getStatusSessionMode?: () => 0 | 1 | 2 | 3;
@@ -82,8 +84,6 @@ export type SocketConfig = {
      * closed socket is destroyed and a new one must be created, as before.
      */
     autoConnect?: boolean;
-    /** stablebail banner connection open hone par aik dafa print hota hai — band karne ke liye false (default: true) */
-    banner?: boolean;
     /**
      * Reconnect policy for sockets created with `autoConnect: false`. Ignored otherwise.
      * - `true` or omitted: use `defaultReconnectPolicy`

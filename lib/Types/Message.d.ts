@@ -255,6 +255,217 @@ export type GroupInviteInfo = {
 export type WASendableProduct = Omit<proto.Message.ProductMessage.IProductSnapshot, 'productImage'> & {
     productImage: WAMediaUpload;
 };
+export type WAListRow = {
+    /** small bold header shown above the row title */
+    header?: string;
+    title: string;
+    description?: string;
+    /** id sent back when the user taps this row */
+    id: string;
+};
+export type WAListSection = {
+    title?: string;
+    highlightLabel?: string;
+    rows: WAListRow[];
+};
+/**
+ * A native-flow button of an interactive (buttons) message.
+ * Any extra WhatsApp parameter can be passed through `params`;
+ * it is merged into the button's params JSON.
+ */
+export type WANativeFlowButton = {
+    type: 'reply';
+    displayText: string;
+    id: string;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'url';
+    displayText: string;
+    url: string;
+    merchantUrl?: string;
+    webviewInteraction?: boolean;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'call';
+    displayText: string;
+    id?: string;
+    phoneNumber?: string;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'copy';
+    displayText: string;
+    copyCode: string;
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reminder';
+    displayText: string;
+    id: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'cancelReminder';
+    displayText: string;
+    id: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'address';
+    displayText: string;
+    id: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'location';
+    params?: Record<string, unknown>;
+} | {
+    type: 'list';
+    title?: string;
+    sections: WAListSection[];
+    icon?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'flow';
+    displayText: string;
+    flowId: string;
+    /** flow session token; a random one is generated when omitted */
+    flowToken?: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'catalog';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reviewAndPay';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'reviewOrder';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'orderDetails';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'paymentStatus';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    type: 'transactionDetails';
+    displayText: string;
+    params?: Record<string, unknown>;
+} | {
+    name: string;
+    params?: Record<string, unknown>;
+};
+/** One interactive card: body/footer/header + native-flow buttons */
+export type WAButtonsCard = {
+    text?: string;
+    footer?: string;
+    title?: string;
+    subtitle?: string;
+    image?: WAMediaUpload;
+    video?: WAMediaUpload;
+    document?: WAMediaUpload;
+    fileName?: string;
+    mimetype?: string;
+    buttons: WANativeFlowButton[];
+    /** native-flow message params, e.g. limited_time_offer, bottom_sheet, tap_target_configuration */
+    messageParams?: Record<string, unknown>;
+};
+export type ButtonsContent = WAButtonsCard;
+export type CarouselContent = {
+    text?: string;
+    footer?: string;
+    carousel: {
+        /** every card must carry image or video media in its header */
+        cards: WAButtonsCard[];
+    };
+};
+export type WALegacyButton = {
+    id: string;
+    displayText: string;
+};
+export type LegacyButtonsContent = {
+    text?: string;
+    footer?: string;
+    title?: string;
+    subtitle?: string;
+    image?: WAMediaUpload;
+    video?: WAMediaUpload;
+    document?: WAMediaUpload;
+    fileName?: string;
+    mimetype?: string;
+    /** jpeg thumbnail (Buffer or base64) for the location-style header used when no media is attached */
+    thumbnail?: string | Buffer;
+    legacyButtons: WALegacyButton[];
+};
+export type AlbumMessageOptions = {
+    /** Number of images expected in the album */
+    expectedImageCount?: number;
+    /** Number of videos expected in the album */
+    expectedVideoCount?: number;
+};
+type SharePhoneNumber = {
+    sharePhoneNumber: boolean;
+};
+type RequestPhoneNumber = {
+    requestPhoneNumber: boolean;
+};
+export type AnyMediaMessageContent = (({
+    image: WAMediaUpload;
+    caption?: string;
+    jpegThumbnail?: string;
+} & Mentionable & Contextable & WithDimensions) | ({
+    video: WAMediaUpload;
+    caption?: string;
+    gifPlayback?: boolean;
+    jpegThumbnail?: string;
+    /** if set to true, will send as a `video note` */
+    ptv?: boolean;
+} & Mentionable & Contextable & WithDimensions) | {
+    audio: WAMediaUpload;
+    /** if set to true, will send as a `voice note` */
+    ptt?: boolean;
+    /** optionally tell the duration of the audio */
+    seconds?: number;
+} | ({
+    sticker: WAMediaUpload;
+    isAnimated?: boolean;
+} & WithDimensions) | ({
+    document: WAMediaUpload;
+    mimetype: string;
+    fileName?: string;
+    caption?: string;
+} & Contextable)) & {
+    mimetype?: string;
+} & Editable & {
+    /** key of the parent albumMessage to associate this media with */
+    albumParentKey?: WAMessageKey;
+    /** link this message to a parent (HD copy, image poll option, album item) */
+    association?: {
+        type: proto.MessageAssociation.AssociationType | 'HD';
+        parent: WAMessageKey;
+    };
+    /** send as a group status (wraps content in groupStatusMessageV2) */
+    groupStatus?: boolean;
+};
+export type ButtonReplyInfo = {
+    displayText: string;
+    id: string;
+    index: number;
+};
+export type GroupInviteInfo = {
+    inviteCode: string;
+    inviteExpiration: number;
+    text: string;
+    jid: string;
+    subject: string;
+};
+export type WASendableProduct = Omit<proto.Message.ProductMessage.IProductSnapshot, 'productImage'> & {
+    productImage: WAMediaUpload;
+};
 export type AnyRegularMessageContent = (({
     text: string;
     linkPreview?: WAUrlInfo | null;
@@ -295,7 +506,7 @@ export type AnyRegularMessageContent = (({
     businessOwnerJid?: string;
     body?: string;
     footer?: string;
-} | SharePhoneNumber | RequestPhoneNumber) & ViewOnce & AssociableMessage;
+} | (ButtonsContent & Mentionable & Contextable) | (CarouselContent & Mentionable & Contextable) | (LegacyButtonsContent & Mentionable & Contextable) | SharePhoneNumber | RequestPhoneNumber) & ViewOnce & AssociableMessage;
 export type AnyMessageContent = AnyRegularMessageContent | ({
     forward: WAMessage;
     force?: boolean;

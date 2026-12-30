@@ -11,7 +11,7 @@ export declare enum CompanionWebClientType {
     UWP = 8,
     OTHER_WEB_CLIENT = 9
 }
-export declare const getCompanionWebClientType: (browser: WABrowserDescription) => CompanionWebClientType;
+export declare const getCompanionWebClientType: ([os, browserName]: WABrowserDescription) => CompanionWebClientType;
 export declare const getCompanionPlatformId: (browser: WABrowserDescription) => string;
 /**
  * The platform fields of a pairing code request. WhatsApp answers it with bad-request when the display

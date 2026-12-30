@@ -1,5 +1,5 @@
 import { platform, release } from 'os'
-import { proto } from 'protococktail'
+import { proto } from '../../WAProto/index.js'
 import type { BrowsersMap } from '../Types'
 
 const PLATFORM_MAP = {

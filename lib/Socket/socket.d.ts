@@ -62,9 +62,7 @@ export declare const makeSocket: (config: SocketConfig) => {
         exists: boolean;
         lid?: string;
     }[] | undefined>;
-    getLIDForPN: (pn: string, options?: {
-        useUSync?: boolean;
-    }) => Promise<string | null>;
+    getLIDForPN: (pn: string, options?: { useUSync?: boolean }) => Promise<string | null>;
     getPNForLID: (lid: string) => Promise<string | null>;
     fetchAccountReachoutTimelock: () => Promise<ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<NewChatMessageCapInfo>;

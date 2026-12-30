@@ -1,7 +1,7 @@
 import { LRUCache } from 'lru-cache'
-import { makeMutex } from '../Utils/make-mutex'
 import type { LIDMapping, SignalKeyStoreWithTransaction } from '../Types'
 import type { ILogger } from '../Utils/logger'
+import { makeMutex } from '../Utils/make-mutex'
 import { isHostedPnUser, isLidUser, isPnUser, jidDecode, jidNormalizedUser, WAJIDDomains } from '../WABinary'
 
 export class LIDMappingStore {
@@ -33,7 +33,7 @@ export class LIDMappingStore {
 	 * Stores PN↔LID mappings and returns only pairs that were new or changed.
 	 * A separate mutex serializes read-compare-write without re-entering the key-store transaction mutex.
 	 */
-	async storeLIDPNMappings(pairs: LIDMapping[]): Promise<Array<{ pnUser: string; lidUser: string }>> {
+	async storeLIDPNMappings(pairs: LIDMapping[]): Promise<{ pnUser: string; lidUser: string }[]> {
 		if (pairs.length === 0) return []
 
 		const validatedPairs: Array<{ pnUser: string; lidUser: string }> = []
@@ -46,12 +46,7 @@ export class LIDMappingStore {
 			const lidDecoded = jidDecode(lid)
 			const pnDecoded = jidDecode(pn)
 			if (!lidDecoded || !pnDecoded) continue
-
-			validatedPairs.push(
-				isPnUser(pn)
-					? { pnUser: pnDecoded.user, lidUser: lidDecoded.user }
-					: { pnUser: lidDecoded.user, lidUser: pnDecoded.user }
-			)
+			validatedPairs.push({ pnUser: pnDecoded.user, lidUser: lidDecoded.user })
 		}
 
 		if (validatedPairs.length === 0) return []
@@ -64,21 +59,16 @@ export class LIDMappingStore {
 		return this.storeMutex.mutex(async () => {
 			const cacheMissSet = new Set<string>()
 			const existingMappings = new Map<string, string>()
-
 			for (const { pnUser } of validatedPairs) {
 				const cached = this.mappingCache.get(`pn:${pnUser}`)
-				if (cached) {
-					existingMappings.set(pnUser, cached)
-				} else {
-					cacheMissSet.add(pnUser)
-				}
+				if (cached) existingMappings.set(pnUser, cached)
+				else cacheMissSet.add(pnUser)
 			}
 
 			if (cacheMissSet.size > 0) {
 				const cacheMisses = [...cacheMissSet]
 				this.logger.trace(`Batch fetching ${cacheMisses.length} LID mappings from database`)
 				const stored = await this.keys.get('lid-mapping', cacheMisses)
-
 				for (const pnUser of cacheMisses) {
 					const existingLidUser = stored[pnUser]
 					if (existingLidUser) {
@@ -89,7 +79,7 @@ export class LIDMappingStore {
 				}
 			}
 
-			const pairMap: { [_: string]: string } = {}
+			const pairMap: Record<string, string> = {}
 			for (const { pnUser, lidUser } of validatedPairs) {
 				const existingLidUser = existingMappings.get(pnUser)
 				if (existingLidUser === lidUser) {
@@ -103,8 +93,7 @@ export class LIDMappingStore {
 			if (Object.keys(pairMap).length === 0) return []
 
 			this.logger.trace({ pairMap }, `Storing ${Object.keys(pairMap).length} pn mappings`)
-
-			const batchData: { [key: string]: string } = {}
+			const batchData: Record<string, string> = {}
 			for (const [pnUser, lidUser] of Object.entries(pairMap)) {
 				batchData[pnUser] = lidUser
 				batchData[`${lidUser}_reverse`] = pnUser
@@ -116,10 +105,7 @@ export class LIDMappingStore {
 
 			for (const [pnUser, lidUser] of Object.entries(pairMap)) {
 				const previousLidUser = existingMappings.get(pnUser)
-				if (previousLidUser && previousLidUser !== lidUser) {
-					this.mappingCache.delete(`lid:${previousLidUser}`)
-				}
-
+				if (previousLidUser && previousLidUser !== lidUser) this.mappingCache.delete(`lid:${previousLidUser}`)
 				this.mappingCache.set(`pn:${pnUser}`, lidUser)
 				this.mappingCache.set(`lid:${lidUser}`, pnUser)
 			}
@@ -127,16 +113,15 @@ export class LIDMappingStore {
 			return Object.entries(pairMap).map(([pnUser, lidUser]) => ({ pnUser, lidUser }))
 		})
 	}
-
-	async getLIDForPN(pn: string, options?: { useUSync?: boolean }): Promise<string | null> {
-		return (await this.getLIDsForPNs([pn], options))?.[0]?.lid || null
+	async getLIDForPN(pn: string): Promise<string | null> {
+		return (await this.getLIDsForPNs([pn]))?.[0]?.lid || null
 	}
 
-	async getLIDsForPNs(pns: string[], options?: { useUSync?: boolean }): Promise<LIDMapping[] | null> {
+	async getLIDsForPNs(pns: string[]): Promise<LIDMapping[] | null> {
 		if (pns.length === 0) return null
 
 		const sortedPns = [...new Set(pns)].sort()
-		const cacheKey = `${options?.useUSync === false ? 'local:' : 'lookup:'}${sortedPns.join(',')}`
+		const cacheKey = sortedPns.join(',')
 
 		const inflight = this.inflightLIDLookups.get(cacheKey)
 		if (inflight) {
@@ -144,7 +129,7 @@ export class LIDMappingStore {
 			return inflight
 		}
 
-		const promise = this._getLIDsForPNsImpl(pns, options?.useUSync !== false)
+		const promise = this._getLIDsForPNsImpl(pns)
 		this.inflightLIDLookups.set(cacheKey, promise)
 
 		try {
@@ -154,7 +139,7 @@ export class LIDMappingStore {
 		}
 	}
 
-	private async _getLIDsForPNsImpl(pns: string[], useUSync: boolean): Promise<LIDMapping[] | null> {
+	private async _getLIDsForPNsImpl(pns: string[]): Promise<LIDMapping[] | null> {
 		const usyncFetch: { [_: string]: number[] } = {}
 		const successfulPairs: { [_: string]: LIDMapping } = {}
 		const pending: Array<{ pn: string; pnUser: string; decoded: ReturnType<typeof jidDecode> }> = []
@@ -232,7 +217,7 @@ export class LIDMappingStore {
 			}
 		}
 
-		if (useUSync && Object.keys(usyncFetch).length > 0) {
+		if (Object.keys(usyncFetch).length > 0) {
 			const result = await this.pnToLIDFunc?.(Object.keys(usyncFetch)) // this function already adds LIDs to mapping
 			if (result && result.length > 0) {
 				await this.storeLIDPNMappings(result)

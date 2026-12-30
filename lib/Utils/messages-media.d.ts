@@ -63,7 +63,7 @@ export declare const getStream: (item: WAMediaUpload, opts?: RequestInit & {
     readonly stream: Readable;
     readonly type: "remote";
 } | {
-    readonly stream: import("node:fs").ReadStream;
+    readonly stream: import("fs").ReadStream;
     readonly type: "file";
 }>;
 /** generates a thumbnail for a given media, if required */
@@ -86,15 +86,6 @@ export declare function getVideoMetadata(filePath: string): Promise<{
     width?: number;
     height?: number;
 } | undefined>;
-/** Extra download state the resume engine reads off a response stream. */
-export type HttpResponseStream = Readable & {
-    _httpStatusCode?: number;
-    _expectedLength?: number;
-    _contentRange?: string | null;
-    _aborted?: boolean;
-    complete?: boolean;
-    errored?: Error | null;
-};
 export declare const getHttpStream: (url: string | URL, options?: RequestInit & {
     isStream?: true;
     /** Node http/https Agent (e.g. SocksProxyAgent). Uses node:http(s) since native fetch only accepts undici dispatchers. */
@@ -125,11 +116,6 @@ export type MediaDownloadOptions = {
     agent?: Agent;
     /** Optional media host override; falls back to DEF_MEDIA_HOST when not provided. */
     host?: string;
-    /**
-     * stablebail 1.3.0: download beech mein toote to Range resume ki
-     * zyada se zyada koshishein (default 8). 0 = resume band.
-     */
-    maxRetries?: number;
 };
 export declare const getUrlFromDirectPath: (directPath: string, host?: string) => string;
 /** Whether a host may serve WhatsApp media. Only WhatsApp's own domain is accepted. */
@@ -137,15 +123,14 @@ export declare const isWhatsAppMediaHost: (host: string) => boolean;
 export declare const downloadContentFromMessage: ({ mediaKey, directPath, url }: DownloadableMessage, type: MediaType, opts?: MediaDownloadOptions) => Promise<Transform>;
 /**
  * Decrypts and downloads an AES256-CBC encrypted file given the keys.
- * Resumable: a dropped connection resumes with a Range request from the
- * last complete cipher block (CBC state restored from that block), a
- * server that ignores Range is skipped forward, truncated bodies are
- * detected, and stalls time out. On a full download with `macKey`, the
- * trailing 10-byte HMAC is verified before the stream ends; range
- * downloads cannot check the MAC. Redirects must stay on the initial
- * host or a WhatsApp media host.
- */
-export declare const downloadEncryptedContent: (downloadUrl: string, { cipherKey, iv, macKey }: MediaDecryptionKeyInfo, { startByte, endByte, options, agent, maxRetries }?: MediaDownloadOptions) => Promise<Transform>;
+ * The file is the ciphertext followed by a 10 byte MAC.
+ *
+ * When the whole file is downloaded and `macKey` is given, the MAC is checked and the
+ * stream errors if it does not match. Decrypted bytes are streamed as they arrive, so
+ * a consumer reading the stream must treat its data as untrusted until the stream ends
+ * without an error. Range downloads (`startByte`/`endByte`) cannot check the MAC.
+ * */
+export declare const downloadEncryptedContent: (downloadUrl: string, { cipherKey, iv, macKey }: MediaDecryptionKeyInfo, { startByte, endByte, options, agent }?: MediaDownloadOptions) => Promise<Transform>;
 export declare function extensionForMediaMessage(message: WAMessageContent): string;
 type MediaUploadResult = {
     url?: string;

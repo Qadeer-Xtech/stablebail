@@ -87,8 +87,8 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     downloadMediaMessage: <Type extends "buffer" | "stream">(message: import("../index.js").WAMessage, type: Type, options: import("../index.js").MediaDownloadOptions, ctx?: {
         reuploadRequest: (msg: import("../index.js").WAMessage) => Promise<import("../index.js").WAMessage>;
         logger: import("../Utils/logger.js").ILogger;
-    } | undefined) => Promise<Type extends "buffer" ? Buffer<ArrayBufferLike> : import("node:stream").Transform>;
-    downloadContentFromMessage: ({ mediaKey, directPath, url }: import("../index.js").DownloadableMessage, type: import("../index.js").MediaType, opts?: import("../index.js").MediaDownloadOptions) => Promise<import("node:stream").Transform>;
+    } | undefined) => Promise<Type extends "buffer" ? Buffer<ArrayBufferLike> : import("stream").Transform>;
+    downloadContentFromMessage: ({ mediaKey, directPath, url }: import("../index.js").DownloadableMessage, type: import("../index.js").MediaType, opts?: import("../index.js").MediaDownloadOptions) => Promise<import("stream").Transform>;
     waUploadToServer: import("../index.js").WAMediaUploadFunction;
     fetchPrivacySettings: (force?: boolean) => Promise<{
         [_: string]: string;
@@ -110,16 +110,6 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
         jid: string;
     })[]>;
     updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
-    setChatTheme: (jid: string, theme: string | import("protococktail").proto.Message.IChatThemeSetting, options?: import("../index.js").MessageRelayOptions) => Promise<string>;
-    setChatThemeColor: (jid: string, colorOptions?: import("./messages-send.js").ChatThemeColorOptions, options?: import("../index.js").MessageRelayOptions) => Promise<string>;
-    setChatWallpaper: (jid: string, media: import("./messages-send.js").ChatWallpaperMedia, options?: import("../index.js").MessageRelayOptions) => Promise<string>;
-    uploadChatWallpaperImage: (image: import("../index.js").WAMediaUpload) => Promise<import("./messages-send.js").ChatWallpaperMedia>;
-    setChatWallpaperFromImage: (jid: string, image: import("../index.js").WAMediaUpload, options?: import("../index.js").MessageRelayOptions & {
-        dimLevel?: number;
-    }) => Promise<string>;
-    sendStatusMention: (jidList: string[], content: import("../index.js").AnyMessageContent, options?: import("../index.js").MiscMessageGenerationOptions & {
-        delayMs?: number;
-    }) => Promise<import("../index.js").WAMessage>;
     updateMediaMessage: (message: import("../index.js").WAMessage) => Promise<import("../index.js").WAMessage>;
     sendMessage: (jid: string, content: import("../index.js").AnyMessageContent, options?: import("../index.js").MiscMessageGenerationOptions) => Promise<import("../index.js").WAMessage | undefined>;
     newsletterCreate: (name: string, description?: string) => Promise<import("../index.js").NewsletterMetadata>;
@@ -127,10 +117,7 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     newsletterSubscribers: (jid: string) => Promise<{
         subscribers: number;
     }>;
-    newsletterSubscribed: () => Promise<unknown>;
-    newsletterFetchAllSubscribe: () => Promise<unknown>;
     newsletterMetadata: (type: "invite" | "jid", key: string) => Promise<import("../index.js").NewsletterMetadata | null>;
-    newsletterFromUrl: (url: string) => Promise<import("../index.js").NewsletterMetadata | null>;
     newsletterFollow: (jid: string) => Promise<unknown>;
     newsletterUnfollow: (jid: string) => Promise<unknown>;
     newsletterMute: (jid: string) => Promise<unknown>;
@@ -139,17 +126,8 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     newsletterUpdateDescription: (jid: string, description: string) => Promise<unknown>;
     newsletterUpdatePicture: (jid: string, content: import("../index.js").WAMediaUpload) => Promise<unknown>;
     newsletterRemovePicture: (jid: string) => Promise<unknown>;
-    newsletterReactionMode: (jid: string, mode: string) => Promise<unknown>;
     newsletterReactMessage: (jid: string, serverId: string, reaction?: string) => Promise<void>;
-    newsletterFetchMessages: (typeOrJid: string, keyOrCount: string | number, count?: number | undefined, after?: number | undefined, before?: number | undefined) => Promise<any>;
-    newsletterFetchUpdates: (jid: string, count?: number, after?: number, since?: number) => Promise<{
-        server_id: string;
-        views: number;
-        reactions: {
-            count: number;
-            code: string;
-        }[];
-    }[]>;
+    newsletterFetchMessages: (jid: string, count: number, since: number, after: number) => Promise<any>;
     subscribeNewsletterUpdates: (jid: string) => Promise<{
         duration: string;
     } | null>;
@@ -205,10 +183,6 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     notificationMutex: {
         mutex<T>(code: () => Promise<T> | T): Promise<T>;
     };
-    findUserId: (pnLid: string) => Promise<{
-        lid?: string;
-        phoneNumber?: string;
-    }>;
     upsertMessage: (msg: import("../index.js").WAMessage, type: import("../index.js").MessageUpsertType) => Promise<void>;
     appPatch: (patchCreate: import("../index.js").WAPatchCreate) => Promise<void>;
     sendPresenceUpdate: (type: import("../index.js").WAPresence, toJid?: string) => Promise<void>;
@@ -303,12 +277,7 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
         exists: boolean;
-        lid?: string;
     }[] | undefined>;
-    getLIDForPN: (pn: string, options?: {
-        useUSync?: boolean;
-    }) => Promise<string | null>;
-    getPNForLID: (lid: string) => Promise<string | null>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 } & {

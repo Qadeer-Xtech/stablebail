@@ -15,10 +15,7 @@ export enum XWAPaths {
 	xwa2_newsletter_delete_v2 = 'xwa2_newsletter_delete_v2',
 	xwa2_newsletter_subscribed = 'xwa2_newsletter_subscribed',
 	xwa2_fetch_account_reachout_timelock = 'xwa2_fetch_account_reachout_timelock',
-	xwa2_message_capping_info = 'xwa2_message_capping_info',
-	xwa2_group_update_property = 'xwa2_group_update_property',
-	xwa_product_catalog_get_product_catalog = 'xwa_product_catalog_get_product_catalog',
-	xwa_product_catalog_get_collections = 'xwa_product_catalog_get_collections'
+	xwa2_message_capping_info = 'xwa2_message_capping_info'
 }
 
 export enum QueryIds {
@@ -36,19 +33,7 @@ export enum QueryIds {
 	DEMOTE = '6551828931592903',
 	DELETE = '30062808666639665',
 	REACHOUT_TIMELOCK = '23983697327930364',
-	MESSAGE_CAPPING_INFO = '24503548349331633',
-	/** WAWebMexUpdateGroupPropertyJobMutation */
-	GROUP_UPDATE_PROPERTY = '9418211574894172',
-	/** WAWebQueryCatalogQuery */
-	CATALOG = '29516483177936279',
-	/** WAWebQueryProductCollectionsQuery */
-	CATALOG_COLLECTIONS = '29398139243143451',
-	/** WAWebBizCatalogManagementAddProductMutation, sent to Facebook's GraphQL API */
-	CATALOG_ADD_PRODUCT = '24249359867999500',
-	/** WAWebBizCatalogManagementEditProductMutation, sent to Facebook's GraphQL API */
-	CATALOG_EDIT_PRODUCT = '9889773371084956',
-	/** WAWebBizCatalogManagementDeleteProductMutation, sent to Facebook's GraphQL API */
-	CATALOG_DELETE_PRODUCT = '9376108569185474'
+	MESSAGE_CAPPING_INFO = '24503548349331633'
 }
 export type NewsletterUpdate = {
 	name?: string
@@ -60,17 +45,36 @@ export interface NewsletterCreateResponse {
 	state: { type: string }
 	thread_metadata: {
 		creation_time: string
-		description: { id: string; text: string; update_time: string } | null
+		description: { id: string; text: string; update_time: string }
 		handle: string | null
 		invite: string
 		name: { id: string; text: string; update_time: string }
-		picture: { direct_path: string; id: string; type: string } | null
-		preview: { direct_path: string; id: string; type: string } | null
+		picture: { direct_path: string; id: string; type: string }
+		preview: { direct_path: string; id: string; type: string }
 		subscribers_count: string
 		verification: 'VERIFIED' | 'UNVERIFIED'
 	}
 	viewer_metadata: {
-		mute?: 'ON' | 'OFF'
+		mute: 'ON' | 'OFF'
+		role: NewsletterViewRole
+	}
+}
+export interface NewsletterCreateResponse {
+	id: string
+	state: { type: string }
+	thread_metadata: {
+		creation_time: string
+		description: { id: string; text: string; update_time: string }
+		handle: string | null
+		invite: string
+		name: { id: string; text: string; update_time: string }
+		picture: { direct_path: string; id: string; type: string }
+		preview: { direct_path: string; id: string; type: string }
+		subscribers_count: string
+		verification: 'VERIFIED' | 'UNVERIFIED'
+	}
+	viewer_metadata: {
+		mute: 'ON' | 'OFF'
 		role: NewsletterViewRole
 	}
 }
@@ -95,39 +99,9 @@ export interface NewsletterMetadata {
 		count: number
 	}[]
 	mute_state?: 'ON' | 'OFF'
-	state?: {
-		type: string
-	}
 	thread_metadata?: {
 		creation_time?: number
 		name?: string
 		description?: string
-		handle?: string | null
-		invite?: string
-		picture?: {
-			id: string
-			direct_path: string
-			type: string
-		} | null
-		preview?: {
-			id: string
-			direct_path: string
-			type: string
-		} | null
-		subscribers_count?: string
-		verification?: 'VERIFIED' | 'UNVERIFIED'
-		settings?: {
-			reaction_codes?: {
-				value: string
-			}
-		}
 	}
-	viewer_metadata?: {
-		mute?: 'ON' | 'OFF'
-		role?: NewsletterViewRole
-		settings?: {
-			type: string
-			value: string
-		}[]
-	} | null
 }

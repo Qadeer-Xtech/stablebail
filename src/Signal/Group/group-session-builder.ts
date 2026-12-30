@@ -1,4 +1,3 @@
-import './legacy-crypto'
 import * as keyhelper from './keyhelper'
 import { SenderKeyDistributionMessage } from './sender-key-distribution-message'
 import { SenderKeyName } from './sender-key-name'

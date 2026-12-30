@@ -1,4 +1,4 @@
-import { proto } from 'protococktail'
+import { proto } from '../../WAProto/index.js'
 import { jidNormalizedUser } from '../WABinary'
 import { aesDecryptGCM, hmacSign } from './crypto'
 

@@ -1,8 +1,7 @@
-import { Boom } from '@hapi/boom'
-import { proto } from 'protococktail'
 import { pipeline } from 'stream/promises'
 import { promisify } from 'util'
 import { createInflate, inflate } from 'zlib'
+import { proto } from '../../WAProto/index.js'
 import type { Chat, Contact, LIDMapping, WAMessage } from '../Types'
 import { WAMessageStubType } from '../Types'
 import { isHostedLidUser, isHostedPnUser, isLidUser, isPnUser } from '../WABinary'
@@ -12,16 +11,6 @@ import { normalizeMessageContent } from './messages'
 import { downloadContentFromMessage } from './messages-media'
 
 const inflatePromise = promisify(inflate)
-
-/** Largest part of the history that is unpacked, so a small file cannot fill the memory. Real parts are far smaller. */
-export const HISTORY_MAX_INFLATED_BYTES = 256 * 1024 * 1024
-
-const tooLarge = () => new Boom('history sync inflates beyond the size limit', { statusCode: 413 })
-
-const inflateInline = (payload: Uint8Array, maxOutputLength: number) =>
-	inflatePromise(payload, { maxOutputLength }).catch(err => {
-		throw err?.code === 'ERR_BUFFER_TOO_LARGE' ? tooLarge() : err
-	})
 
 const extractPnFromMessages = (messages: proto.IHistorySyncMsg[]): string | undefined => {
 	for (const msgItem of messages) {
@@ -41,32 +30,22 @@ const extractPnFromMessages = (messages: proto.IHistorySyncMsg[]): string | unde
 	return undefined
 }
 
-export const downloadHistory = async (
-	msg: proto.Message.IHistorySyncNotification,
-	options: RequestInit,
-	host?: string,
-	maxInflatedBytes = HISTORY_MAX_INFLATED_BYTES
-) => {
-	const stream = await downloadContentFromMessage(msg, 'md-msg-hist', { options, host })
+export const downloadHistory = async (msg: proto.Message.IHistorySyncNotification, options: RequestInit) => {
+	const stream = await downloadContentFromMessage(msg, 'md-msg-hist', { options })
 	// Pipe decrypted stream directly through zlib inflate
 	// This avoids allocating an intermediate buffer for the compressed data
 	const inflater = createInflate()
 	const chunks: Buffer[] = []
-	let size = 0
-	inflater.on('data', (chunk: Buffer) => {
-		size += chunk.length
-		if (size > maxInflatedBytes) {
-			inflater.destroy(tooLarge())
-		} else {
-			chunks.push(chunk)
-		}
-	})
+	inflater.on('data', (chunk: Buffer) => chunks.push(chunk))
 	await pipeline(stream, inflater)
 
 	const buffer = Buffer.concat(chunks)
 	const syncData = proto.HistorySync.decode(buffer)
 	return syncData
 }
+
+// rc14's WAProto predates the nctSalt field on HistorySync — WA already sends it
+type HistorySyncWithNctSalt = proto.IHistorySync & { nctSalt?: Uint8Array | null }
 
 export const processHistoryMessage = (item: proto.IHistorySync, logger?: ILogger) => {
 	const messages: WAMessage[] = []
@@ -157,7 +136,7 @@ export const processHistoryMessage = (item: proto.IHistorySync, logger?: ILogger
 		contacts,
 		messages,
 		lidPnMappings,
-		nctSalt: item.nctSalt ? new Uint8Array(item.nctSalt) : undefined,
+		nctSalt: (item as HistorySyncWithNctSalt).nctSalt ? new Uint8Array((item as HistorySyncWithNctSalt).nctSalt!) : undefined,
 		pastParticipants: item.pastParticipants,
 		syncType: item.syncType,
 		progress: item.progress
@@ -167,17 +146,13 @@ export const processHistoryMessage = (item: proto.IHistorySync, logger?: ILogger
 export const downloadAndProcessHistorySyncNotification = async (
 	msg: proto.Message.IHistorySyncNotification,
 	options: RequestInit,
-	logger?: ILogger,
-	host?: string,
-	maxInflatedBytes = HISTORY_MAX_INFLATED_BYTES
+	logger?: ILogger
 ) => {
 	let historyMsg: proto.HistorySync
 	if (msg.initialHistBootstrapInlinePayload) {
-		historyMsg = proto.HistorySync.decode(
-			await inflateInline(msg.initialHistBootstrapInlinePayload, maxInflatedBytes)
-		)
+		historyMsg = proto.HistorySync.decode(await inflatePromise(msg.initialHistBootstrapInlinePayload))
 	} else {
-		historyMsg = await downloadHistory(msg, options, host, maxInflatedBytes)
+		historyMsg = await downloadHistory(msg, options)
 	}
 
 	return processHistoryMessage(historyMsg, logger)

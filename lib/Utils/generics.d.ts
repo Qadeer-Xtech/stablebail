@@ -37,9 +37,8 @@ export declare function bindWaitForEvent<T extends keyof CoreEventMap>(ev: Pick<
 export declare function bindWaitForEvent<T extends keyof BaileysEventMap>(ev: BaileysEventEmitter, event: T): WaitForUpdate<BaileysEventMap[T]>;
 export declare const bindWaitForConnectionUpdate: (ev: Pick<BaileysEventEmitter<CoreEventMap>, "on" | "off">) => WaitForUpdate<Partial<ConnectionState>>;
 /**
- * Fetches the latest WA version by querying the live WA Web service worker.
- * Faster and more accurate than fetching from GitHub (which can be stale).
- * Falls back to the bundled baileysVersion if the fetch fails.
+ * utility that fetches latest baileys version from the master branch.
+ * Use to ensure your WA connection is always on the latest version
  */
 export declare const fetchLatestBaileysVersion: (options?: RequestInit) => Promise<{
     version: WAVersion;

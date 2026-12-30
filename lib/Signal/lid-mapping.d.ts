@@ -7,16 +7,8 @@ export declare class LIDMappingStore {
     private pnToLIDFunc?;
     private readonly inflightLIDLookups;
     private readonly inflightPNLookups;
-    private readonly storeMutex;
     constructor(keys: SignalKeyStoreWithTransaction, logger: ILogger, pnToLIDFunc?: (jids: string[]) => Promise<LIDMapping[] | undefined>);
-    /**
-     * Stores PN↔LID mappings and returns only pairs that were new or changed.
-     * A separate mutex serializes read-compare-write without re-entering the key-store transaction mutex.
-     */
-    storeLIDPNMappings(pairs: LIDMapping[]): Promise<Array<{
-        pnUser: string;
-        lidUser: string;
-    }>>;
+    storeLIDPNMappings(pairs: LIDMapping[]): Promise<void>;
     getLIDForPN(pn: string, options?: {
         useUSync?: boolean;
     }): Promise<string | null>;

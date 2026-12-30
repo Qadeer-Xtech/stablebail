@@ -4,26 +4,6 @@
 based on @whiskeysockets/baileys 7.0.0-rc14. Only the changes made
 on top of the official release are listed here.
 
-## 1.7.0
-- Security fixes: group/status/reaction retry receipts are only
-  honoured for intended recipients (recorded at send time, group
-  membership checked otherwise); history sync decompression capped
-  at 256MB; history and app-state secret material no longer logged;
-  video thumbnail ffmpeg restricted to video formats/protocols with
-  a 60s timeout; phone-number and LID identities with the same
-  digits are no longer treated as the same account in group history.
-- Pairing logic, buttons/menu and media stream handling unchanged.
-
-## 1.6.1
-- Security fixes: group/status/reaction retry receipts are only
-  honoured for intended recipients (recorded at send time, group
-  membership checked otherwise); history sync decompression capped
-  at 256MB; history and app-state secret material no longer logged;
-  video thumbnail ffmpeg restricted to video formats/protocols with
-  a 60s timeout; phone-number and LID identities with the same
-  digits are no longer treated as the same account in group history.
-- Pairing logic, buttons/menu and media stream handling unchanged.
-
 ## 1.6.0
 - Rebased from Baileys 7.0.0-rc14 onto official Baileys 7.2.3.
   Everything official added since rc14 is included: the 7.0.2

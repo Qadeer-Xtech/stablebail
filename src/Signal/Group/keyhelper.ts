@@ -1,7 +1,7 @@
 import * as nodeCrypto from 'crypto'
-import { generateKeyPair } from './legacy-crypto'
+import { generateKeyPair } from 'libsignal/src/curve'
 
-type KeyPairType = { pubKey: Uint8Array; privKey: Uint8Array }
+type KeyPairType = ReturnType<typeof generateKeyPair>
 
 export function generateSenderKey(): Buffer {
 	return nodeCrypto.randomBytes(32)

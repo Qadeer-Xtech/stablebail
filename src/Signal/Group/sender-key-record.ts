@@ -1,4 +1,3 @@
-import './legacy-crypto'
 import { BufferJSON } from '../../Utils/generics'
 import { SenderKeyState } from './sender-key-state'
 

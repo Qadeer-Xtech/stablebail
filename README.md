@@ -12,7 +12,7 @@
 
 ### A powerful WhatsApp Web API library.
 
-**Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
+**Built on Baileys. Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
 
 <br/>
 
@@ -49,9 +49,9 @@
 
 <br/><br/>
 
-**MIT License**
+**Based on official Baileys 7.2.3 · MIT License**
 
-Current release: **v1.7.0**
+Current release: **v1.6.0**
 
 </div>
 
@@ -177,7 +177,8 @@ const inner = m.message?.viewOnceMessage?.message
 
 ## Why StableBail instead of stock Baileys?
 
-Same API, current protocol and Rust core, plus the Team Qadeer layer on top:
+Same API — StableBail 1.6.0 is official Baileys 7.2.3 (security fixes,
+Rust core, current protocol) plus the Team Qadeer layer on top:
 
 | Area | Stock Baileys | StableBail |
 |---|---|---|
@@ -197,7 +198,7 @@ Same API, current protocol and Rust core, plus the Team Qadeer layer on top:
 
 Full per-version list: [CHANGELOG.md](CHANGELOG.md) · Plans: [ROADMAP.md](ROADMAP.md) · Runnable samples: [examples/](examples/)
 
-## Switching to StableBail (1 minute)
+## Switching from official Baileys (1 minute)
 
 Change only the dependency line — your code stays the same:
 

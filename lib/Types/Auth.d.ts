@@ -65,8 +65,6 @@ export type AuthenticationCreds = SignalCreds & {
     processedHistoryMessages: MinimalMessage[];
     /** number of times history & app state has been synced */
     accountSyncCounter: number;
-    /** NCT salt for cstoken computation, provisioned via nctSaltSync app state */
-    nctSalt?: Uint8Array | undefined;
     accountSettings: AccountSettings;
     registered: boolean;
     pairingCode: string | undefined;

@@ -1,30 +1,6 @@
 import { Boom } from '@hapi/boom'
-import {
-	expandAppStateKeys,
-	generateContentMac,
-	generateIndexMac,
-	generatePatchMac as generateCorePatchMac,
-	generateSnapshotMac as generateCoreSnapshotMac
-} from 'baileys-core'
-import { proto } from 'protococktail'
-
-/**
- * Thrown when a patch's local and server LTHash MACs differ.
- *
- * `decodePatches` throws this error so the caller can recover by resyncing the
- * collection from a snapshot.
- */
-export class LTHashMismatchError extends Error {
-	readonly patchName: string
-	readonly version: number
-	constructor(patchName: string, version: number) {
-		super(`LTHash verification failed for patch "${patchName}" at version ${version}`)
-		this.name = 'LTHashMismatchError'
-		this.patchName = patchName
-		this.version = version
-	}
-}
-
+import { expandAppStateKeys } from 'whatsapp-rust-bridge'
+import { proto } from '../../WAProto/index.js'
 import type {
 	BaileysEventEmitter,
 	Chat,
@@ -32,7 +8,6 @@ import type {
 	ChatMutation,
 	ChatUpdate,
 	Contact,
-	CoreEventSink,
 	InitialAppStateSyncOptions,
 	LastMessageList,
 	LTHashState,
@@ -45,16 +20,8 @@ import {
 	type MessageLabelAssociation
 } from '../Types/LabelAssociation'
 import { type BinaryNode, getBinaryNodeChild, getBinaryNodeChildren, isJidGroup, jidNormalizedUser } from '../WABinary'
-import { emitAssignmentUpdate, parseAssignment } from './chat-assignment'
 import { aesDecrypt, aesEncrypt, hmacSign } from './crypto'
 import { toNumber } from './generics'
-import {
-	decodeSyncActionData,
-	encodeSyncActionData,
-	GROUP_HISTORY_TOGGLE_ACTION,
-	GroupHistoryToggleMode,
-	type SyncActionValueWithGroupHistoryToggle
-} from './group-history-toggle'
 import type { ILogger } from './logger'
 import { LT_HASH_ANTI_TAMPERING } from './lt-hash'
 import { downloadContentFromMessage } from './messages-media'
@@ -66,16 +33,12 @@ export type ChatMutationMap = { [index: string]: ChatMutation }
 
 const mutationKeys = (keydata: Uint8Array) => {
 	const keys = expandAppStateKeys(keydata)
-	try {
-		return {
-			indexKey: keys.indexKey,
-			valueEncryptionKey: keys.valueEncryptionKey,
-			valueMacKey: keys.valueMacKey,
-			snapshotMacKey: keys.snapshotMacKey,
-			patchMacKey: keys.patchMacKey
-		}
-	} finally {
-		keys.free()
+	return {
+		indexKey: keys.indexKey,
+		valueEncryptionKey: keys.valueEncryptionKey,
+		valueMacKey: keys.valueMacKey,
+		snapshotMacKey: keys.snapshotMacKey,
+		patchMacKey: keys.patchMacKey
 	}
 }
 
@@ -213,23 +176,19 @@ export const encodeSyncdPatch = async (
 	state = { ...state, indexValueMap: { ...state.indexValueMap } }
 
 	const indexBuffer = Buffer.from(JSON.stringify(index))
-	const encoded = encodeSyncActionData({
+	const dataProto = proto.SyncActionData.fromObject({
 		index: indexBuffer,
 		value: syncAction,
 		padding: new Uint8Array(0),
 		version: apiVersion
 	})
+	const encoded = proto.SyncActionData.encode(dataProto).finish()
 
 	const keyValue = mutationKeys(key.keyData!)
 
 	const encValue = aesEncrypt(encoded, keyValue.valueEncryptionKey)
-	const valueMac = generateContentMac(
-		operation === proto.SyncdMutation.SyncdOperation.SET ? 1 : 2,
-		encValue,
-		encKeyId,
-		keyValue.valueMacKey
-	)
-	const indexMac = generateIndexMac(indexBuffer, keyValue.indexKey)
+	const valueMac = generateMac(operation, encValue, encKeyId, keyValue.valueMacKey)
+	const indexMac = hmacSign(indexBuffer, keyValue.indexKey)
 
 	// update LT hash
 	const generator = makeLtHashGenerator(state)
@@ -238,11 +197,10 @@ export const encodeSyncdPatch = async (
 
 	state.version += 1
 
-	const version = BigInt(state.version)
-	const snapshotMac = generateCoreSnapshotMac(state.hash, version, type, keyValue.snapshotMacKey)
+	const snapshotMac = generateSnapshotMac(state.hash, state.version, type, keyValue.snapshotMacKey)
 
 	const patch: proto.ISyncdPatch = {
-		patchMac: generateCorePatchMac(snapshotMac, [valueMac], version, type, keyValue.patchMacKey),
+		patchMac: generatePatchMac(snapshotMac, [valueMac], state.version, type, keyValue.patchMacKey),
 		snapshotMac: snapshotMac,
 		keyId: { id: encKeyId },
 		mutations: [
@@ -260,6 +218,9 @@ export const encodeSyncdPatch = async (
 			}
 		]
 	}
+
+	const base64Index = indexMac.toString('base64')
+	state.indexValueMap[base64Index] = { valueMac }
 
 	return { patch, state }
 }
@@ -314,22 +275,7 @@ export const decodeSyncdMutations = async (
 			continue
 		}
 
-		let syncAction: proto.ISyncActionData
-		try {
-			// keeps the group history toggle field, which protococktail does not decode
-			syncAction = decodeSyncActionData(result)
-		} catch {
-			// decrypted but not a SyncActionData — skip this record like a decrypt failure,
-			// instead of losing every other record in the collection. Its value MAC
-			// checked out, so the server's LTHash includes it: mix it in anyway, or
-			// verifying the collection's LTHash would fail and force a resync.
-			ltGenerator.mix({
-				indexMac: record.index!.blob!,
-				valueMac: ogValueMac,
-				operation: operation!
-			})
-			continue
-		}
+		const syncAction = proto.SyncActionData.decode(result)
 
 		if (validateMacs) {
 			const hmac = hmacSign(syncAction.index!, key.indexKey)
@@ -339,7 +285,7 @@ export const decodeSyncdMutations = async (
 		}
 
 		const indexStr = Buffer.from(syncAction.index!).toString()
-		onMutation({ syncAction, index: JSON.parse(indexStr), operation: operation ?? undefined })
+		onMutation({ syncAction, index: JSON.parse(indexStr) })
 
 		ltGenerator.mix({
 			indexMac: record.index!.blob!,
@@ -405,23 +351,7 @@ export const decodeSyncdPatch = async (
 	return result
 }
 
-/**
- * Decode the `<sync>` IQ result returned by the app-state-sync endpoint.
- * When a collection's mutations are too large to fit inline, they're
- * carried as an `ExternalBlobReference`; we fetch the blob via
- * `downloadExternalBlob` — which in turn calls
- * `downloadContentFromMessage` to hit the WhatsApp media CDN.
- *
- * `host` is the optional per-socket media-CDN hostname (from
- * `sock.getMediaHost()`). Passing it threads through to the download so
- * we hit the correct shard for this socket's region; omit it and the
- * download falls back to `DEF_MEDIA_HOST` (`mmg.whatsapp.net`) which
- * may 400 on regions WhatsApp routed to a different host.
- *
- * @returns The collections in the response. Each collection's `snapshot`
- * is `undefined` when the response has no snapshot content for it.
- */
-export const extractSyncdPatches = async (result: BinaryNode, options: RequestInit, host?: string) => {
+export const extractSyncdPatches = async (result: BinaryNode, options: RequestInit) => {
 	const syncNode = getBinaryNodeChild(result, 'sync')
 	const collectionNodes = getBinaryNodeChildren(syncNode, 'collection')
 
@@ -447,7 +377,7 @@ export const extractSyncdPatches = async (result: BinaryNode, options: RequestIn
 				}
 
 				const blobRef = proto.ExternalBlobReference.decode(snapshotNode.content as Buffer)
-				const data = await downloadExternalBlob(blobRef, options, host)
+				const data = await downloadExternalBlob(blobRef, options)
 				snapshot = proto.SyncdSnapshot.decode(data)
 			}
 
@@ -457,7 +387,7 @@ export const extractSyncdPatches = async (result: BinaryNode, options: RequestIn
 						content = Buffer.from(Object.values(content))
 					}
 
-					const syncd = proto.SyncdPatch.decode(content)
+					const syncd = proto.SyncdPatch.decode(content as Uint8Array)
 					if (!syncd.version) {
 						syncd.version = { version: +collectionNode.attrs.version! + 1 }
 					}
@@ -473,8 +403,8 @@ export const extractSyncdPatches = async (result: BinaryNode, options: RequestIn
 	return final
 }
 
-export const downloadExternalBlob = async (blob: proto.IExternalBlobReference, options: RequestInit, host?: string) => {
-	const stream = await downloadContentFromMessage(blob, 'md-app-state', { options, host })
+export const downloadExternalBlob = async (blob: proto.IExternalBlobReference, options: RequestInit) => {
+	const stream = await downloadContentFromMessage(blob, 'md-app-state', { options })
 	const bufferArray: Buffer[] = []
 	for await (const chunk of stream) {
 		bufferArray.push(chunk)
@@ -483,12 +413,8 @@ export const downloadExternalBlob = async (blob: proto.IExternalBlobReference, o
 	return Buffer.concat(bufferArray)
 }
 
-export const downloadExternalPatch = async (
-	blob: proto.IExternalBlobReference,
-	options: RequestInit,
-	host?: string
-) => {
-	const buffer = await downloadExternalBlob(blob, options, host)
+export const downloadExternalPatch = async (blob: proto.IExternalBlobReference, options: RequestInit) => {
+	const buffer = await downloadExternalBlob(blob, options)
 	const syncData = proto.SyncdMutations.decode(buffer)
 	return syncData
 }
@@ -558,8 +484,7 @@ export const decodePatches = async (
 	options: RequestInit,
 	minimumVersionNumber?: number,
 	logger?: ILogger,
-	validateMacs = true,
-	host?: string
+	validateMacs = true
 ) => {
 	const newState: LTHashState = {
 		...initial,
@@ -572,7 +497,7 @@ export const decodePatches = async (
 		const { version, keyId, snapshotMac } = syncd
 		if (syncd.externalMutations) {
 			logger?.trace({ name, version }, 'downloading external patch')
-			const ref = await downloadExternalPatch(syncd.externalMutations, options, host)
+			const ref = await downloadExternalPatch(syncd.externalMutations, options)
 			logger?.debug({ name, version, mutations: ref.mutations.length }, 'downloaded external patch')
 			syncd.mutations?.push(...ref.mutations)
 		}
@@ -616,11 +541,8 @@ export const decodePatches = async (
 			const result = mutationKeys(keyEnc.keyData!)
 			const computedSnapshotMac = generateSnapshotMac(newState.hash, newState.version, name, result.snapshotMacKey)
 			if (Buffer.compare(snapshotMac!, computedSnapshotMac) !== 0) {
-				logger?.warn(
-					{ name, version: newState.version },
-					'LTHash verification failed — throwing LTHashMismatchError (M7) so caller can resync from snapshot'
-				)
-				throw new LTHashMismatchError(name, newState.version)
+				logger?.warn({ name, version: newState.version }, 'LTHash verification failed, skipping remaining patches')
+				break
 			}
 		}
 
@@ -819,15 +741,6 @@ export const chatModificationToAppPatch = (mod: ChatModification, jid: string) =
 			apiVersion: 2,
 			operation: OP.SET
 		}
-	} else if ('chatAssignment' in mod) {
-		// WAWebChatAssignmentSync clears with SET and an explicitly present empty ID.
-		patch = {
-			syncAction: { chatAssignment: { deviceAgentId: mod.chatAssignment.agentId } },
-			index: ['agentChatAssignment', jidNormalizedUser(jid)],
-			type: 'regular',
-			apiVersion: 7,
-			operation: OP.SET
-		}
 	} else if ('addLabel' in mod) {
 		patch = {
 			syncAction: {
@@ -898,20 +811,6 @@ export const chatModificationToAppPatch = (mod: ChatModification, jid: string) =
 			apiVersion: 3,
 			operation: OP.SET
 		}
-	} else if ('groupHistoryToggle' in mod) {
-		// WAWebGroupHistoryToggleSync.getGroupHistoryToggleMutation
-		const syncAction: SyncActionValueWithGroupHistoryToggle = {
-			groupHistoryToggleAction: {
-				groupHistoryToggleMode: mod.groupHistoryToggle ? GroupHistoryToggleMode.ON : GroupHistoryToggleMode.OFF
-			}
-		}
-		patch = {
-			syncAction,
-			index: [GROUP_HISTORY_TOGGLE_ACTION, jid],
-			type: 'regular_low',
-			apiVersion: 1,
-			operation: OP.SET
-		}
 	} else {
 		throw new Boom('not supported')
 	}
@@ -921,74 +820,14 @@ export const chatModificationToAppPatch = (mod: ChatModification, jid: string) =
 	return patch
 }
 
-const sanitizeSyncActionForLog = (syncAction: ChatMutation): ChatMutation => {
-	const value = syncAction.syncAction?.value
-	if (!value) {
-		return syncAction
-	}
-
-	const hasSecret =
-		!!value.sharedDeviceSecretAction?.secret ||
-		!!value.hatchCvmSecretAction?.secret ||
-		!!value.wasaRootSecretAction?.secrets?.some(entry => entry.rootSecret) ||
-		!!value.nctSaltSyncAction?.salt ||
-		!!value.chatLockSettings?.secretCode
-	if (!hasSecret) {
-		return syncAction
-	}
-
-	const redacted = '[redacted]' as unknown as Uint8Array
-	const redactedValue: proto.ISyncActionValue = { ...value }
-	if (value.sharedDeviceSecretAction) {
-		redactedValue.sharedDeviceSecretAction = {
-			...value.sharedDeviceSecretAction,
-			secret: value.sharedDeviceSecretAction.secret ? redacted : undefined
-		}
-	}
-
-	if (value.hatchCvmSecretAction) {
-		redactedValue.hatchCvmSecretAction = {
-			...value.hatchCvmSecretAction,
-			secret: value.hatchCvmSecretAction.secret ? redacted : undefined
-		}
-	}
-
-	if (value.wasaRootSecretAction) {
-		redactedValue.wasaRootSecretAction = {
-			...value.wasaRootSecretAction,
-			secrets: value.wasaRootSecretAction.secrets?.map(entry => ({
-				...entry,
-				rootSecret: entry.rootSecret ? redacted : undefined
-			}))
-		}
-	}
-
-	if (value.nctSaltSyncAction) {
-		redactedValue.nctSaltSyncAction = {
-			...value.nctSaltSyncAction,
-			salt: value.nctSaltSyncAction.salt ? redacted : undefined
-		}
-	}
-
-	if (value.chatLockSettings?.secretCode) {
-		redactedValue.chatLockSettings = {
-			...value.chatLockSettings,
-			secretCode: '[redacted]' as unknown as proto.IUserPassword
-		}
-	}
-
-	return {
-		...syncAction,
-		syncAction: {
-			...syncAction.syncAction,
-			value: redactedValue
-		}
-	}
+// rc14's WAProto predates the nctSaltSyncAction app-state action — WA already sends it
+type SyncActionValueWithNctSalt = proto.ISyncActionValue & {
+	nctSaltSyncAction?: { salt?: Uint8Array | null } | null
 }
 
 export const processSyncAction = (
 	syncAction: ChatMutation,
-	ev: CoreEventSink,
+	ev: BaileysEventEmitter,
 	me: Contact,
 	initialSyncOpts?: InitialAppStateSyncOptions,
 	logger?: ILogger
@@ -996,18 +835,14 @@ export const processSyncAction = (
 	const isInitialSync = !!initialSyncOpts
 	const accountSettings = initialSyncOpts?.accountSettings
 
-	const loggableSyncAction = sanitizeSyncActionForLog(syncAction)
-	logger?.trace({ syncAction: loggableSyncAction, initialSync: !!initialSyncOpts }, 'processing sync action')
+	logger?.trace({ syncAction, initialSync: !!initialSyncOpts }, 'processing sync action')
 
 	const {
 		syncAction: { value: action },
 		index: [type, id, msgId, fromMe]
 	} = syncAction
 
-	if (type === 'deviceAgent' || type === 'agentChatAssignment') {
-		const update = parseAssignment(syncAction, me)
-		if (update) emitAssignmentUpdate(ev as BaileysEventEmitter, update)
-	} else if (action?.muteAction) {
+	if (action?.muteAction) {
 		ev.emit('chats.update', [
 			{
 				id,
@@ -1150,21 +985,6 @@ export const processSyncAction = (
 		})
 	} else if (action?.statusPrivacy) {
 		ev.emit('settings.update', { setting: 'statusPrivacy', value: action.statusPrivacy })
-	} else if (type === GROUP_HISTORY_TOGGLE_ACTION) {
-		// WAWebGroupHistoryToggleSync: only set mutations with an ON/OFF mode on a group are applied
-		const toggleValue: SyncActionValueWithGroupHistoryToggle | null | undefined = action
-		const mode = toggleValue?.groupHistoryToggleAction?.groupHistoryToggleMode
-		if (id && isJidGroup(id) && (mode === GroupHistoryToggleMode.ON || mode === GroupHistoryToggleMode.OFF)) {
-			ev.emit('chats.update', [
-				{
-					id,
-					groupHistoryToggle: mode === GroupHistoryToggleMode.ON,
-					conditional: getChatUpdateConditional(id, undefined)
-				}
-			])
-		} else {
-			logger?.debug({ id, mode }, 'ignoring malformed group history toggle')
-		}
 	} else if (action?.lockChatAction) {
 		ev.emit('chats.lock', { id: id!, locked: !!action.lockChatAction.locked })
 	} else if (action?.privacySettingDisableLinkPreviewsAction) {
@@ -1196,19 +1016,12 @@ export const processSyncAction = (
 			setting: 'channelsPersonalisedRecommendation',
 			value: action.privacySettingChannelsPersonalisedRecommendationAction
 		})
-	} else if (action?.nctSaltSyncAction) {
-		const salt = action.nctSaltSyncAction.salt
+	} else if ((action as SyncActionValueWithNctSalt)?.nctSaltSyncAction) {
+		const salt = (action as SyncActionValueWithNctSalt).nctSaltSyncAction!.salt
 		logger?.info({ hasSalt: !!salt?.length }, 'nctSaltSyncAction received from app-state sync')
 		ev.emit('creds.update', { nctSalt: salt?.length ? new Uint8Array(salt) : undefined })
-	} else if (
-		action?.sharedDeviceSecretAction ||
-		action?.hatchCvmSecretAction ||
-		action?.wasaRootSecretAction ||
-		action?.nctSaltSyncAction
-	) {
-		// Internal device/account secrets must never be emitted in plain form or dumped as unprocessable.
 	} else {
-		logger?.debug({ syncAction: loggableSyncAction, id }, 'unprocessable update')
+		logger?.debug({ syncAction, id }, 'unprocessable update')
 	}
 
 	function getChatUpdateConditional(
