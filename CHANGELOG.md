@@ -1,5 +1,16 @@
 # Changelog — @qadeer-xtech/stablebail
 
+## 1.6.1
+- Security hardening: message retry resends now go only to the
+  intended recipients of group, status and reaction messages.
+- History sync decompression is capped, so a small payload cannot
+  expand without limit in memory.
+- Account and history secrets are kept out of log output.
+- Video thumbnail extraction is restricted to video formats and
+  protocols, with a time limit.
+- A phone number and a LID with the same digits are treated as
+  different accounts.
+
 1.6.0 is based on **official Baileys 7.2.3**; earlier releases were
 based on @whiskeysockets/baileys 7.0.0-rc14. Only the changes made
 on top of the official release are listed here.
