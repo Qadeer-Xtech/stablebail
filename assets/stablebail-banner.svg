@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="STABLEBAIL - Powered by Team Qadeer">
+  <title>STABLEBAIL - Powered by Team Qadeer</title>
+  <defs>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7">
+        <animate attributeName="stop-color" values="#0284c7;#7c3aed;#db2777;#0284c7" dur="9s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="35%" stop-color="#06b6d4">
+        <animate attributeName="stop-color" values="#06b6d4;#38bdf8;#a78bfa;#06b6d4" dur="9s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="65%" stop-color="#8b5cf6">
+        <animate attributeName="stop-color" values="#8b5cf6;#ec4899;#06b6d4;#8b5cf6" dur="9s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#0891b2">
+        <animate attributeName="stop-color" values="#0891b2;#0284c7;#7c3aed;#0891b2" dur="9s" repeatCount="indefinite"/>
+      </stop>
+      <animate attributeName="x1" values="0%;-60%;0%" dur="9s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="100%;160%;100%" dur="9s" repeatCount="indefinite"/>
+    </linearGradient>
+
+    <linearGradient id="waveA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="waveB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="waveC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="edgeFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000"/>
+      <stop offset="14%" stop-color="#fff"/>
+      <stop offset="86%" stop-color="#fff"/>
+      <stop offset="100%" stop-color="#000"/>
+    </linearGradient>
+    <mask id="fadeMask">
+      <rect x="0" y="0" width="1200" height="320" fill="url(#edgeFade)"/>
+    </mask>
+
+    <radialGradient id="orb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbPink" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbcfe8" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#f472b6" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="softGlow" x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- one seamless wave period = 400 units, drawn wide so it can slide forever -->
+    <path id="wavePath" d="M-800,0 C-700,-34 -600,34 -500,0 C-400,-34 -300,34 -200,0 C-100,-34 0,34 100,0 C200,-34 300,34 400,0 C500,-34 600,34 700,0 C800,-34 900,34 1000,0 C1100,-34 1200,34 1300,0 C1400,-34 1500,34 1600,0 C1700,-34 1800,34 1900,0 C2000,-34 2100,34 2200,0 L2200,150 L-800,150 Z"/>
+  </defs>
+
+  <!-- transparent background: the banner melts into the GitHub page, no box, no border -->
+
+  <!-- soft anime-sky orbs drifting -->
+  <circle cx="190" cy="86" r="72" fill="url(#orb)">
+    <animate attributeName="cy" values="86;64;86" dur="7s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.75;1;0.75" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1015" cy="78" r="82" fill="url(#orbPink)">
+    <animate attributeName="cy" values="78;98;78" dur="8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.7;1;0.7" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="600" cy="52" r="52" fill="url(#orb)" opacity="0.55">
+    <animate attributeName="cy" values="52;70;52" dur="6s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- twinkling stars / sparkles -->
+  <g fill="#38bdf8">
+    <circle cx="128" cy="52" r="2.6"><animate attributeName="opacity" values="0.15;1;0.15" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle cx="258" cy="34" r="2"><animate attributeName="opacity" values="1;0.15;1" dur="3.1s" repeatCount="indefinite"/></circle>
+    <circle cx="392" cy="58" r="2.4"><animate attributeName="opacity" values="0.2;1;0.2" dur="2.2s" repeatCount="indefinite"/></circle>
+    <circle cx="812" cy="40" r="2.2"><animate attributeName="opacity" values="1;0.2;1" dur="2.8s" repeatCount="indefinite"/></circle>
+    <circle cx="946" cy="62" r="2.8"><animate attributeName="opacity" values="0.15;1;0.15" dur="3.4s" repeatCount="indefinite"/></circle>
+    <circle cx="1082" cy="42" r="2"><animate attributeName="opacity" values="0.9;0.15;0.9" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="70" cy="132" r="2"><animate attributeName="opacity" values="0.2;0.9;0.2" dur="3s" repeatCount="indefinite"/></circle>
+    <circle cx="1132" cy="138" r="2.4"><animate attributeName="opacity" values="0.9;0.2;0.9" dur="2.7s" repeatCount="indefinite"/></circle>
+  </g>
+  <g fill="#f472b6">
+    <path d="M318,96 l3.2,8.5 8.5,3.2 -8.5,3.2 -3.2,8.5 -3.2,-8.5 -8.5,-3.2 8.5,-3.2 Z">
+      <animate attributeName="opacity" values="0.25;1;0.25" dur="3.2s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 318 108;24 318 108;0 318 108" dur="3.2s" repeatCount="indefinite"/>
+    </path>
+    <path d="M888,104 l2.8,7.4 7.4,2.8 -7.4,2.8 -2.8,7.4 -2.8,-7.4 -7.4,-2.8 7.4,-2.8 Z">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2.9s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 888 114;-24 888 114;0 888 114" dur="2.9s" repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <!-- shooting star sweeping across, then resting -->
+  <g opacity="0">
+    <line x1="0" y1="0" x2="-92" y2="30" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="4" fill="#e0f2fe"/>
+    <animateTransform attributeName="transform" type="translate" values="240,26;980,150;980,150" keyTimes="0;0.22;1" dur="7s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;0.05;0.22;1" dur="7s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- title, gently floating, colours flowing like an anime sky -->
+  <g filter="url(#softGlow)">
+    <animateTransform attributeName="transform" type="translate" values="0,0;0,-7;0,0" dur="5s" repeatCount="indefinite"/>
+    <text x="600" y="150" text-anchor="middle"
+          font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+          font-size="92" font-weight="800" letter-spacing="7"
+          fill="url(#titleGrad)">STABLEBAIL</text>
+  </g>
+
+  <!-- subtitle -->
+  <text x="600" y="198" text-anchor="middle"
+        font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-size="21" font-weight="600" letter-spacing="9" fill="#0891b2">
+    POWERED BY TEAM QADEER
+    <animate attributeName="opacity" values="0.72;1;0.72" dur="4s" repeatCount="indefinite"/>
+  </text>
+
+  <!-- layered animated waves fading into the page at every edge -->
+  <g mask="url(#fadeMask)">
+    <g transform="translate(0,238)">
+      <use href="#wavePath" fill="url(#waveC)">
+        <animateTransform attributeName="transform" type="translate" values="0,0;-300,0" dur="11s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(0,256)">
+      <use href="#wavePath" fill="url(#waveB)">
+        <animateTransform attributeName="transform" type="translate" values="-300,0;0,0" dur="8s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(0,274)">
+      <use href="#wavePath" fill="url(#waveA)">
+        <animateTransform attributeName="transform" type="translate" values="0,0;-300,0" dur="5.5s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+
+  <!-- rising light particles -->
+  <g fill="#7dd3fc">
+    <circle cx="420" cy="286" r="3"><animate attributeName="cy" values="292;214" dur="4.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0" dur="4.6s" repeatCount="indefinite"/></circle>
+    <circle cx="560" cy="292" r="2.4"><animate attributeName="cy" values="296;226" dur="5.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.9;0" dur="5.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="288" r="3.2"><animate attributeName="cy" values="294;218" dur="5s" begin="2.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0" dur="5s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="800" cy="294" r="2.2"><animate attributeName="cy" values="298;232" dur="4.2s" begin="0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="4.2s" begin="0.6s" repeatCount="indefinite"/></circle>
+  </g>
+</svg>

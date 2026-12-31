@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://www.npmjs.com/package/@qadeer-xtech/stablebail">
-  <img src="./assets/stablebail-banner.jpg" width="100%" alt="STABLEBAIL - Powered by Team Qadeer"/>
+  <img src="./assets/stablebail-banner.svg" width="100%" alt="STABLEBAIL - Powered by Team Qadeer"/>
 </a>
 
 <br/>
