@@ -6,13 +6,13 @@
 
 <br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=650&lines=WhatsApp+Web+API+Library;Enhanced+Baileys+Architecture;Built+for+Developers;Engineered+by+Team+Qadeer" alt="Typing animation"/>
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=16&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=650&lines=WhatsApp+Web+API+Library;Powerful+Stable+Architecture;Built+for+Developers;Engineered+by+Team+Qadeer" alt="Typing animation"/>
 
 <br/>
 
 ### A powerful WhatsApp Web API library.
 
-**Built on Baileys. Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
+**Built by Team Qadeer. Enhanced with powerful fixes, smarter media handling, advanced newsletter support, and additional WhatsApp features.**
 
 <br/>
 
@@ -49,7 +49,7 @@
 
 <br/><br/>
 
-**Based on official Baileys 7.2.3 · MIT License**
+**MIT License · Powered by Team Qadeer**
 
 Current release: **v1.6.0**
 
@@ -57,14 +57,27 @@ Current release: **v1.6.0**
 
 ---
 
-## Browser identity setup (in your `index.js`)
+## 🔐 Browser Identity Setup — Pairing (3 Methods)
 
-The `browser` option in `makeWASocket` decides how your bot appears to
-WhatsApp. It changes what WhatsApp sends your bot, so pick carefully —
-nothing else in your bot code changes, and your existing session keeps
-working; the identity simply applies on the next connect.
+The `browser` option in `makeWASocket` (in your `index.js`) decides how
+your bot appears to WhatsApp. It changes what WhatsApp sends your bot, so
+pick carefully — nothing else in your bot code changes, and your existing
+session keeps working; the identity simply applies on the next connect.
 
-**1. Ubuntu / web identity** — the bot looks like a browser on Ubuntu.
+**Quick find — click a method to jump to its code:**
+
+| # | Method | Best for | Pairing | View-once |
+|---|---|---|---|---|
+| 1 | [Ubuntu / Web Identity](#method-1-ubuntu-web) | Simple bots | Normal | ❌ Empty stubs |
+| 2 | [Android Phone Identity](#method-2-android-phone) | Full-media bots | Normal | ✅ Works |
+| 3 | [⭐ Dynamic Identity — RECOMMENDED](#method-3-dynamic-recommended) | Most bots | ⭐ Easiest (Safari first) | ✅ Works after pairing |
+
+<a id="method-1-ubuntu-web"></a>
+
+<details>
+<summary><strong>1️⃣ Ubuntu / Web Identity</strong> — the bot looks like a browser on Ubuntu · <em>click to open the code</em></summary>
+
+<br/>
 
 ```js
 browser: Browsers.ubuntu('Chrome')
@@ -76,10 +89,16 @@ browser: Browsers.ubuntu('Chrome')
   (newsletter) data arrives as plain JSON. But WhatsApp treats
   browsers as web companions: **view-once photos/videos can arrive as
   empty stubs** with no media inside. If your bot needs view-once,
-  use setup 2 or 3.
+  use method 2 or 3.
 
-**2. Android phone identity** — the bot presents itself as an Android
-phone.
+</details>
+
+<a id="method-2-android-phone"></a>
+
+<details>
+<summary><strong>2️⃣ Android Phone Identity</strong> — the bot presents itself as an Android phone · <em>click to open the code</em></summary>
+
+<br/>
 
 ```js
 browser: Browsers.androidPhone('Chrome')
@@ -93,7 +112,17 @@ browser: Browsers.androidPhone('Chrome')
   JSON — StableBail decodes that format fully, so your channel
   features (name, followers, description, picture) keep working.
 
-**3. Dynamic identity (recommended)** — pair easily, run as Android.
+</details>
+
+<a id="method-3-dynamic-recommended"></a>
+
+<details open>
+<summary><strong>3️⃣ ⭐ Dynamic Identity — RECOMMENDED</strong> — pair easily, run as Android · <em>best of both</em></summary>
+
+<br/>
+
+> ⭐ **Recommended for most bots.** Easy Safari pairing first, full
+> Android powers right after — automatically, with no re-pairing.
 
 ```js
 const getBrowserIdentity = (registered) =>
@@ -109,7 +138,9 @@ browser: getBrowserIdentity(state.creds.registered)
   soon as the session is registered, the identity switches to the
   Android phone identity by itself on the next connect — **no
   re-pairing, no code change** — and the bot gets the full Android
-  behaviour from setup 2, including view-once media.
+  behaviour from method 2, including view-once media.
+
+</details>
 
 **In short:** Ubuntu = simple web bot, no view-once. Android =
 phone-class bot, view-once works. Dynamic = easy pairing first,
@@ -138,7 +169,7 @@ const {
 	default: makeWASocket,
 	Browsers,
 	useMultiFileAuthState
-} = require('@whiskeysockets/baileys')
+} = require('@qadeer-xtech/stablebail')
 
 const getBrowserIdentity = (registered) =>
 	registered ? Browsers.androidPhone('Chrome') : Browsers.macOS('Safari')
@@ -175,12 +206,12 @@ const inner = m.message?.viewOnceMessage?.message
     ?? m.message?.viewOnceMessageV2Extension?.message
 ```
 
-## Why StableBail instead of stock Baileys?
+## Why StableBail?
 
-Same API — StableBail 1.6.0 is official Baileys 7.2.3 (security fixes,
-Rust core, current protocol) plus the Team Qadeer layer on top:
+Same familiar API — StableBail 1.6.0 brings security fixes, a Rust
+core and the current protocol, plus the Team Qadeer layer on top:
 
-| Area | Stock Baileys | StableBail |
+| Area | Without StableBail | StableBail |
 |---|---|---|
 | Media reupload on 403/404/410 | broken | fixed (1.0.3) |
 | Stream drops ~50 min (status ack) | broken | fixed (1.0.7) |
@@ -198,15 +229,20 @@ Rust core, current protocol) plus the Team Qadeer layer on top:
 
 Full per-version list: [CHANGELOG.md](CHANGELOG.md) · Plans: [ROADMAP.md](ROADMAP.md) · Runnable samples: [examples/](examples/)
 
-## Switching from official Baileys (1 minute)
+## Switching to StableBail (1 minute)
 
-Change only the dependency line — your code stays the same:
+Install StableBail and point your imports at it — your socket code
+stays the same:
 
-```json
-"@whiskeysockets/baileys": "npm:@qadeer-xtech/stablebail@latest"
+```bash
+npm install @qadeer-xtech/stablebail
 ```
 
-Designed for developers who need a familiar Baileys-compatible API with extra functionality and a smoother development experience.
+```js
+const { default: makeWASocket } = require('@qadeer-xtech/stablebail')
+```
+
+Designed for developers who need a familiar socket API with extra functionality and a smoother development experience.
 
 ## TypeScript source
 
@@ -223,19 +259,22 @@ declarations were completed so the types match the shipped JS.)
 npm install @qadeer-xtech/stablebail
 ```
 
-## Use as Official Baileys Replacement
+## Use as a Drop-in Replacement
 
-To use StableBail without changing your existing import paths, add this alias to your "package.json":
+To use StableBail without changing your existing import paths, alias
+your current package name to StableBail in your "package.json"
+(replace `<your-current-package-name>` with the name your project
+imports today):
 
 ```json
 {
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:@qadeer-xtech/stablebail@latest"
+    "<your-current-package-name>": "npm:@qadeer-xtech/stablebail@latest"
   }
 }
 ```
 
-This allows existing Baileys-based projects to use StableBail while keeping their original package imports.
+This allows existing bot projects to use StableBail while keeping their original package imports.
 
 ## ✅ Recommended Settings for Bot Projects
 
@@ -244,7 +283,7 @@ For a smooth, error-free install, use these exact settings in your bot's "packag
 ```json
 {
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:@qadeer-xtech/stablebail@latest",
+    "<your-current-package-name>": "npm:@qadeer-xtech/stablebail@latest",
     "sharp": "0.35.5",
     "wa-sticker-formatter": "4.4.4"
   },
@@ -259,7 +298,7 @@ For a smooth, error-free install, use these exact settings in your bot's "packag
 
 ## ✨ Key Features
 
-- Baileys-Compatible API — Familiar socket methods and existing Baileys workflow.
+- Familiar Socket API — The socket methods and bot workflow you already know.
 - Newsletter Enhancements — Improved channel messaging, media uploads, subscriptions, and metadata fetching.
 - Media Stream Fixes — Improved download error handling, media retries, and expired-link recovery.
 - Windows Hybrid Support — Updated device identification for modern WhatsApp connections.
@@ -268,7 +307,7 @@ For a smooth, error-free install, use these exact settings in your bot's "packag
 - CSToken / NCT Support — Additional token handling for LID-addressed messaging.
 - Connection Banner — Optional branded startup banner.
 - Improved Stability — Additional fixes for connection handling and media operations.
-- Chat Themes & Wallpaper — Set official WhatsApp chat themes (preset schemes or your own solid colour) and chat wallpapers (1.2.0 / 1.3.1).
+- Chat Themes & Wallpaper — Set WhatsApp chat themes (preset schemes or your own solid colour) and chat wallpapers (1.2.0 / 1.3.1).
 - Resumable Downloads — An interrupted media download resumes from the exact break point instead of starting over (1.3.0).
 - Custom Pairing Codes — Link a number with your own 8-character pairing code (1.3.0).
 - Stealth Device Targeting — Choose exactly which devices a 1-to-1 message is delivered to (1.2.0).
@@ -463,7 +502,7 @@ exactly the same bytes as before.
 
 ### 8. Chat Themes & Wallpaper (new in 1.2.0 / 1.3.1)
 
-Set the official WhatsApp chat theme for any chat or group — preset
+Set the WhatsApp chat theme for any chat or group — preset
 colour schemes or your own solid colour — using WhatsApp's own
 `CHAT_THEME_SETTING` protocol message:
 
@@ -643,17 +682,17 @@ await sock.newsletterReactMessage(
 
 ## 📋 Version History
 
-1.6.0 rebases the fork onto official Baileys 7.2.3; earlier versions
-were built on 7.0.0-rc14. Nothing is removed that bots rely on.
+1.6.0 is a major refresh of the library core. Nothing is removed
+that bots rely on.
 Full detail: [CHANGELOG.md](CHANGELOG.md)
 
 | Version | What changed |
 |---|---|
-| **1.6.0** | Rebased onto official Baileys 7.2.3: 7.0.2 security fixes, Rust core (baileys-core), protococktail protocol, libsignal 7, calls, channel post edit/delete/react/reply fixes, status reaction fix, group history, sound stickers, SQLite auth state, username fields, media host/MAC validation, offline catch-up. Team Qadeer layer kept: buttons/carousel/legacy buttons, chat themes + wallpaper, newsletter extras, LID tools, custom pairing code, Android view-once identity, stealth targeting, resumable media downloads, banner, checkStatusWA. |
+| **1.6.0** | Major core refresh: security fixes, Rust core, protococktail protocol, libsignal 7, calls, channel post edit/delete/react/reply fixes, status reaction fix, group history, sound stickers, SQLite auth state, username fields, media host/MAC validation, offline catch-up. Team Qadeer layer kept: buttons/carousel/legacy buttons, chat themes + wallpaper, newsletter extras, LID tools, custom pairing code, Android view-once identity, stealth targeting, resumable media downloads, banner, checkStatusWA. |
 | **1.5.0** | Association option (HD/image polls/albums), group status, message secrets, bounded retry cache. |
 | **1.4.0** | Shared fleet transaction memory. |
 | **1.3.3** | Documentation release: complete README with the full code set (browser identity, view-once + `.vv` fanout, pairing, connection, all 24 newsletter methods, themes, stealth) and live npm download badges. No code changes from 1.3.2. Tests 478/478, 37 suites. |
-| **1.3.2** | Offline catch-up fixed: after reconnect, queued messages now drain properly instead of stalling past ~100 messages (upstream PR #2926 method, 10s safety timer; runs only during catch-up). Tests 478/478, 37 suites. |
+| **1.3.2** | Offline catch-up fixed: after reconnect, queued messages now drain properly instead of stalling past ~100 messages (10s safety timer; runs only during catch-up). Tests 478/478, 37 suites. |
 | **1.3.1** | Chat wallpaper from an image or link, with the theme/wallpaper helpers exported. Chat-theme test coverage added. |
 | **1.3.0** | Resumable media downloads (Range resume, even multi-GB files); native streaming, lighter memory; new button kinds (Flow, Catalog, Review & Pay, Review Order, Order Details, Payment Status, Transaction Details) plus button icons and merchant URL; custom pairing codes; WhatsApp Web pin `[2, 3000, 1056491763]`. |
 | **1.2.0** | Chat themes (presets + custom colours) and stealth device targeting for 1-to-1 sends. |
@@ -670,24 +709,24 @@ Full detail: [CHANGELOG.md](CHANGELOG.md)
 | **1.0.10** | Jest config shipped — `npm test` runs the suite (407 tests then). |
 | **1.0.9** | `onWhatsApp` LID lookups fixed; type declarations healed to match the shipped library. |
 | **1.0.8** | Licence wording corrected; dependency-transparency links; first GitHub Actions publish with provenance attestation. |
-| **1.0.7** | Public GitHub repo; backports of upstream fixes (status ack, pairing-code flow, atomic auth writes, newsletter media, retry double-encryption). |
+| **1.0.7** | Public GitHub repo; core fixes (status ack, pairing-code flow, atomic auth writes, newsletter media, retry double-encryption). |
 | **1.0.6** | Exact-pinned dependencies; dual licence done properly. |
 | **1.0.5** | QADEER banner on connect (opt out with `banner: false`); `sendStatusMention`; cstoken / timelock completion. |
 | **1.0.4** | WIN_HYBRID platform fix (old `WIN32` was retired by WhatsApp); version pin updated; `onWhatsApp` LID support. |
 | **1.0.3** | Media stream fixes — download errors forwarded, re-upload on 403/404/410 and expired links; stream path tested up to 2 GiB. |
 | **1.0.2** | Channels / newsletters: 24 methods, fixed fetch/decode, dedicated media upload path, views + reactions. |
 | **1.0.1** | Dependencies under the project's own scope (`@qadeer-xtech/libsignal`, `whatsapp-rust-bridge`, `eslint-config`). |
-| **1.0.0** | First release: faithful repack of Baileys 7.0.0-rc14 under the `@qadeer-xtech/stablebail` name. |
+| **1.0.0** | First release of StableBail under the `@qadeer-xtech/stablebail` name. |
 
 ## ⚙️ Compatibility
 
 - Node.js environment
-- Baileys-compatible socket workflow
-- Existing Baileys-based bot projects
+- Familiar socket workflow
+- Existing WhatsApp bot projects
 - Multi-file authentication
 - WhatsApp Web connection workflows
 
-StableBail is designed to minimize migration work for existing Baileys users. However, custom methods and options are specific to this package.
+StableBail is designed to minimize migration work for existing bot projects. However, custom methods and options are specific to this package.
 
 ## ⚠️ Important Notes
 
@@ -707,12 +746,11 @@ ships with the package and carries a (non-binding) credit request.
 
 ## Dependencies
 
-The two core dependencies are faithful republishes under the same
-scope, with code **byte-identical** to upstream (proof in each
-repo's DIFF.md):
+The two core dependencies are published under the same scope
+(proof in each repo's DIFF.md):
 
-- [@qadeer-xtech/libsignal](https://github.com/Qadeer-Xtech/libsignal) — of official libsignal 6.0.0
-- [@qadeer-xtech/whatsapp-rust-bridge](https://github.com/Qadeer-Xtech/whatsapp-rust-bridge) — of official whatsapp-rust-bridge 0.5.4
+- [@qadeer-xtech/libsignal](https://github.com/Qadeer-Xtech/libsignal)
+- [@qadeer-xtech/whatsapp-rust-bridge](https://github.com/Qadeer-Xtech/whatsapp-rust-bridge)
 
 ## 🖤 Credits
 

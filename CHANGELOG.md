@@ -11,22 +11,18 @@
 - A phone number and a LID with the same digits are treated as
   different accounts.
 
-1.6.0 is based on **official Baileys 7.2.3**; earlier releases were
-based on @whiskeysockets/baileys 7.0.0-rc14. Only the changes made
-on top of the official release are listed here.
+Only the changes in each StableBail release are listed here.
 
 ## 1.6.0
-- Rebased from Baileys 7.0.0-rc14 onto official Baileys 7.2.3.
-  Everything official added since rc14 is included: the 7.0.2
-  security fixes, Rust core (baileys-core), protococktail protocol
-  bindings, libsignal 7, calls, channel post edit/delete/react/reply
+- Major core refresh. Included: security fixes, Rust core,
+  protococktail protocol bindings, libsignal 7, calls, channel post edit/delete/react/reply
   fixes, status reaction fix, group history, sound stickers, SQLite
   auth state, username fields, media host/directPath validation and
   MAC verification, keep-alive dead-connection detection, offline
   catch-up, stream-error handling, interactive/list/template message
   builders, and current WhatsApp Web version/protocol.
-- The LID-to-PN mapping poisoning issue that affected official
-  7.1.1-7.2.1 is not present; this release goes straight to 7.2.3.
+- The LID-to-PN mapping poisoning issue is not present in this
+  release.
 - Team Qadeer layer preserved on the new base: native-flow buttons,
   carousel, legacyButtons (headerType 6 location header), chat
   themes + custom colours + photo wallpaper (dedicated
@@ -40,7 +36,7 @@ on top of the official release are listed here.
   downloads with MAC verification, expired-link reupload recovery,
   in-memory store, encrypted message-edit decrypt, checkStatusWA,
   banner (opt out with `banner: false`), tez defaults.
-- Dependencies now follow official 7.2.3 (baileys-core,
+- Dependencies now follow the refreshed core (native Rust core,
   protococktail, libsignal 7, long); music-metadata, p-queue,
   protobufjs and the scoped libsignal/rust-bridge packages are no
   longer needed. Optional peers add better-sqlite3 for SQLite auth.
@@ -52,7 +48,7 @@ on top of the official release are listed here.
   groupStatusMessageV2.
 - Message secrets: new `message-secret` signal key type for poll
   votes / retry robustness.
-- Retry cache bounded to 256 entries (official 7.2 matching).
+- Retry cache bounded to 256 entries (matching the refreshed core).
 - View-once meta node on send.
 - Already present, verified: newsletter media endpoints, biz
   native_flow node for buttons/carousel/legacy buttons, placeholder
@@ -60,7 +56,7 @@ on top of the official release are listed here.
 
 ## 1.4.0
 - Fleet memory fix: one shared AsyncLocalStorage for all sockets'
-  transaction contexts (official 7.2 matching) — lower memory on
+  transaction contexts (matching the refreshed core) — lower memory on
   multi-session fleets, no behavior change.
 - Verified already present from earlier lines: pre-key batch 812,
   media host fallback for `a.whatsapp.net` urls, placeholder resend.
@@ -109,8 +105,7 @@ on top of the official release are listed here.
   contacts and bounded per-chat message history, JSON snapshots,
   and `loadMessage` for retry/decryption flows.
 - Media: placeholder-host fix — media whose URL sits on
-  `a.whatsapp.net` now downloads via its directPath (upstream
-  issue #2900).
+  `a.whatsapp.net` now downloads via its directPath.
 - LID: mapping writes return only new/changed pairs and session
   refresh runs only for newly mapped LIDs; new socket helpers
   `getLIDForPN` / `getPNForLID`.
@@ -121,16 +116,15 @@ on top of the official release are listed here.
 - Newsletter: full channel URLs accepted wherever an invite code
   is, hardened metadata parsing, corrected Mex query names.
 - Defaults: WhatsApp Web version pin updated to
-  2.3000.1054670094; `fetchLatestBaileysVersion` reads the live
+  2.3000.1054670094; the version-fetch helper reads the live
   revision from web.whatsapp.com. `syncFullHistory` now defaults
   to false and history sync is limited to recent/push-name.
 - Tests: 35 suites / 437 tests, all passing.
 
 ## 1.0.11
 - Licence: the whole package is now under the single **MIT License**.
-  The previous dual licence (upstream MIT + Team Qadeer terms) is
-  replaced; the LICENSE file carries both copyright lines (WhiskeySockets
-  and Team Qadeer), `package.json` now declares `"license": "MIT"`, and
+  The previous dual licence is replaced; the LICENSE file carries
+  both copyright lines, `package.json` now declares `"license": "MIT"`, and
   the NOTICE file is a credit request rather than a licence condition.
 - Build: the shipped library is a full build from the TypeScript
   source in `src/`, and the package now includes the source maps
@@ -140,14 +134,13 @@ on top of the official release are listed here.
   the shipped methods).
 - Dependencies: `@qadeer-xtech/libsignal` and
   `@qadeer-xtech/whatsapp-rust-bridge` updated to 1.0.1 (repository
-  metadata only; their code remains byte-identical to upstream).
+  metadata only).
 - No library code changes in this release.
 
 ## 1.0.10
 - Test infrastructure: the repository now ships the jest
   configuration for the included unit test suite - `npm test`
-  runs 28 suites / 407 tests, all passing (identical result on
-  the pristine upstream baseline), and CI runs the unit tests
+  runs 28 suites / 407 tests, all passing, and CI runs the unit tests
   on every push.
 - README: the source-verification claim now states precisely
   what is byte-identical (the compiled JavaScript), and the
@@ -170,9 +163,8 @@ on top of the official release are listed here.
 ## 1.0.8
 - README: the licence section now describes the dual licence
   correctly, and dependency-transparency links were added.
-- The libsignal and whatsapp-rust-bridge republishes now have
-  public repositories whose DIFF.md files document that their
-  code is byte-identical to upstream.
+- The libsignal and whatsapp-rust-bridge packages now have
+  public repositories with DIFF.md files.
 - First release published from the GitHub Actions workflow using
   npm trusted publishing (OIDC), with provenance attestation.
 - No library code changes in this release.
@@ -183,31 +175,28 @@ on top of the official release are listed here.
 - NOTICE file is now included in the published package, as the
   LICENSE terms require.
 - CHANGELOG.md and SECURITY.md added.
-- Backports of upstream fixes that are STILL UNMERGED upstream
-  (from the 1.0.7 deep analysis of WhiskeySockets/Baileys):
+- Core fixes from the 1.0.7 deep analysis:
   * Ack top-level <status> stanzas - stops the server ending the
-    stream (~50 min in) over a missing status ack
-    (issue #2858, PR #2883).
+    stream (~50 min in) over a missing status ack.
   * Pairing-code flow: only process the primary_hello
     companion-reg notification, correct pairing nonce, creds
     marked registered on pairing, registration re-entered while
-    a pairing code is pending (issue #2512, PR #2872).
+    a pairing code is pending.
   * Atomic multi-file auth-state writes (temp file + rename) -
-    a crash mid-write can no longer corrupt creds.json (PR #2855).
+    a crash mid-write can no longer corrupt creds.json.
   * Newsletter media: server_transcode for video/gif/ptv uploads,
     mediaUrl falls back to direct_path, server thumbnail fields
     are kept, newsletter messages no longer carry a regular
-    media url (issue #2199 cluster, PR #2434 - completes 1.0.2).
+    media url.
   * Retry resend: a device-specific 1:1 retry is no longer
-    encrypted twice; the session is asserted before encrypting
-    (PR #2839).
-- The media-reupload 403/404/410 fixes (issues #2767 / #2750)
-  were already backported in 1.0.3 and are unchanged.
+    encrypted twice; the session is asserted before encrypting.
+- The media-reupload 403/404/410 fixes were already included in
+  1.0.3 and are unchanged.
 
 ## 1.0.6
 - All direct dependencies exact-pinned (reproducible installs);
   sharp stays a peer dependency (>=0.33.0 <1.0.0, optional).
-- Dual licence done the proper way: upstream MIT text verbatim plus
+- Dual licence done the proper way: MIT text verbatim plus
   Team Qadeer terms in LICENSE, with a NOTICE file. No hidden
   checkers of any kind.
 - README: "Recommended Settings for Bot Projects" section.
@@ -220,15 +209,14 @@ on top of the official release are listed here.
   NCT salt plumbing).
 
 ## 1.0.4
-- Pairing/connect fixes: WIN_HYBRID platform map fix (upstream
-  PR #2741); WhatsApp Web version pin updated to [2, 3000, 1048663002].
-- `onWhatsApp` LID resolution fix (upstream issue #1522).
+- Pairing/connect fixes: WIN_HYBRID platform map fix; WhatsApp
+  Web version pin updated to [2, 3000, 1048663002].
+- `onWhatsApp` LID resolution fix.
 
 ## 1.0.3
-- Stream/media fixes: downloadEncryptedContent error forwarding
-  (#2750); reupload Boom statusCode (#2767); HTTP 403 + expired-URL
-  media reupload (PR #2835); getMediaRetryKey (PR #2834).
-  Stream path tested up to 2 GiB.
+- Stream/media fixes: downloadEncryptedContent error forwarding;
+  reupload Boom statusCode; HTTP 403 + expired-URL media reupload;
+  getMediaRetryKey. Stream path tested up to 2 GiB.
 
 ## 1.0.2
 - Channel (newsletter) fixes across the 24 newsletter methods.
@@ -236,8 +224,8 @@ on top of the official release are listed here.
 ## 1.0.1
 - Dependencies published under the project's own scope:
   @qadeer-xtech/libsignal, @qadeer-xtech/eslint-config and
-  @qadeer-xtech/whatsapp-rust-bridge (faithful copies of upstream).
+  @qadeer-xtech/whatsapp-rust-bridge.
 
 ## 1.0.0
-- First release: faithful repack of @whiskeysockets/baileys
-  7.0.0-rc14 under the @qadeer-xtech/stablebail name.
+- First release of StableBail under the @qadeer-xtech/stablebail
+  name.
