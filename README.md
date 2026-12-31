@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://www.npmjs.com/package/@qadeer-xtech/stablebail">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:080B18,45:172554,100:0891B2&height=230&section=header&text=STABLEBAIL&fontSize=65&fontColor=FFFFFF&fontAlignY=38&animation=fadeIn&desc=POWERED%20BY%20TEAM%20QADEER&descSize=17&descAlignY=59&descColor=BAE6FD" width="100%" alt="StableBail - Powered by Team Qadeer"/>
+  <img src="./assets/stablebail-banner.jpg" width="100%" alt="STABLEBAIL - Powered by Team Qadeer"/>
 </a>
 
 <br/>
