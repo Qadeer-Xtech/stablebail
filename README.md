@@ -34,6 +34,7 @@
 
 <br/>
 
+<img src="https://komarev.com/ghpvc/?username=Qadeer-Xtech-stablebail&label=REPO%20VIEWS&color=7c3aed&style=for-the-badge" alt="Repo views counter"/>
 <a href="https://github.com/Qadeer-Xtech/stablebail/stargazers">
   <img src="https://img.shields.io/github/stars/Qadeer-Xtech/stablebail?style=flat-square&color=38BDF8&logo=github&label=STARS" alt="GitHub stars"/>
 </a>
