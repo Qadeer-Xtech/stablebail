@@ -12,6 +12,8 @@ type ProcessSenderKeyDistributionMessageOpts = {
 type DecryptSignalProtoOpts = {
     /** Isolate pairwise status sessions; deletion, migration and identity changes must cover both stores. */
     sessionScope?: 'status';
+    /** Sent while we were offline: its identity must not count as newer than a key request. */
+    isOffline?: boolean;
     jid: string;
     type: 'pkmsg' | 'msg';
     ciphertext: Uint8Array;
@@ -45,6 +47,8 @@ type E2ESession = {
 type E2ESessionOpts = {
     jid: string;
     session: E2ESession;
+    /** Keep a working session with the same identity instead of setting it up again. */
+    onlyIfMissing?: boolean;
 };
 export type SignalRepository = {
     /** Declare only when scoped decrypt and the full status-session lifecycle are supported. */

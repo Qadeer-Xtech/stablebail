@@ -28,7 +28,24 @@ export declare const extractE2ESessionFromRetryReceipt: (receipt: BinaryNode) =>
         publicKey: Uint8Array;
     } | undefined;
 } | null;
-export declare const parseAndInjectE2ESessions: (node: BinaryNode, repository: SignalRepositoryWithLIDStore) => Promise<void>;
+export declare const assertCompleteBundle: (bundle: {
+    jid: string;
+    session: {
+        registrationId: number;
+        identityKey: Uint8Array;
+        signedPreKey: {
+            keyId: number;
+            publicKey: Uint8Array;
+            signature: Uint8Array;
+        };
+        preKey?: {
+            keyId: number;
+            publicKey: Uint8Array;
+        };
+    };
+}) => void;
+export declare const askForKeys: <T>(creds: object, ask: () => Promise<T>) => Promise<T>;
+export declare const parseAndInjectE2ESessions: (node: BinaryNode, repository: SignalRepositoryWithLIDStore, onlyIfMissing?: boolean, withoutKeys?: Set<string>) => Promise<void>;
 export declare const extractDeviceJids: (result: USyncQueryResultList[], myJid: string, myLid: string, excludeZeroDevices: boolean) => FullJid[];
 /**
  * get the next N keys for upload or processing
