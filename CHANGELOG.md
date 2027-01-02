@@ -1,5 +1,20 @@
 # Changelog — @qadeer-xtech/stablebail
 
+## 1.6.4
+- Retry counting is per sender: two people sending unreadable
+  messages with the same ID no longer share a retry count or
+  cancel each other's phone request.
+- A phone resend answer is matched to the message it belongs
+  to, by request and then by chat and sender, so same-ID
+  messages in different chats can't be mixed up.
+- Each device's keys are checked before its session is set up;
+  a bad bundle fails for that device only and never replaces a
+  working session. A session started by a newer identity while
+  keys were being fetched is kept instead of being overwritten
+  by the older answer.
+- Log lines name the message, server and device instead of
+  people's full addresses, and errors are shortened.
+
 ## 1.6.3
 - Username identity: get, set, remove and check your username,
   manage its key, resolve a username to its LID, fetch usernames

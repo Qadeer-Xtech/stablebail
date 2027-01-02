@@ -25,8 +25,36 @@ export interface SessionRecreateHistory {
     [jid: string]: number;
 }
 export interface RetryCounter {
+    /** by `id:sender` for the messages you received, so one sender never spends another's retries */
     [messageId: string]: number;
 }
+/** A message the phone was asked for, and where its placeholder cache entry goes. */
+export interface PlaceholderRequest {
+    key: {
+        remoteJid?: string | null;
+        remoteJidAlt?: string | null;
+        fromMe?: boolean | null;
+        id?: string | null;
+        participant?: string | null;
+        participantAlt?: string | null;
+    };
+    cacheKey: string;
+    /** the stanza ID of the request to the phone, which its answer names back */
+    requestId?: string;
+}
+/** Whether two keys belong to one message, or undefined when it can't be told (LID against phone number). */
+export declare const isSamePlaceholderMessage: (first: PlaceholderRequest['key'], second: PlaceholderRequest['key']) => boolean | undefined;
+/** Where a message has its entry in the placeholder cache: under its ID, unless another message with that ID was asked for before. */
+export declare const getPlaceholderCacheKey: (cache: object | undefined, key: PlaceholderRequest['key']) => string;
+/** Remembers that the phone is asked for a message, at most 64 remembered requests for one ID. */
+export declare const addPlaceholderRequest: (cache: object | undefined, key: PlaceholderRequest['key']) => PlaceholderRequest;
+/** Takes what was saved about a message the phone sent, matching its request ID first, then its chat and sender. */
+export declare const takePlaceholder: <T extends {
+    key?: PlaceholderRequest['key'];
+}>(cache: {
+    get: (key: string) => Promise<T | true | undefined>;
+    del: (key: string) => Promise<unknown>;
+} | undefined, key: PlaceholderRequest['key'], requestId?: string | null) => Promise<T | true | undefined>;
 export type PendingPhoneRequest = Record<string, ReturnType<typeof setTimeout>>;
 export interface RetryStatistics {
     totalRetries: number;
@@ -136,12 +164,11 @@ export declare class MessageRetryManager {
         count: number;
     };
     /**
-     * Mark retry as successful
+     * Mark retry as successful. `keep` leaves the message in the cache for the other devices of a direct chat.
      */
-    markRetrySuccess(messageId: string, destination?: string): void;
+    markRetrySuccess(messageId: string, destination?: string, keep?: boolean): void;
     /**
-     * Mark retry as failed. The counter stays until it expires, so that another delivery
-     * of the same message does not start over.
+     * Mark retry as failed. The counter and any pending phone request stay until they expire.
      */
     markRetryFailed(messageId: string): void;
     /**
