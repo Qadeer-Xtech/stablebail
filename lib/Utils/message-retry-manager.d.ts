@@ -15,6 +15,11 @@ export interface RecentMessage {
     timestamp: number;
     /** the original send was flagged as a group status; unwrapped addons need it to resend the flag */
     groupStatus?: boolean;
+    /** scheduled meta (no reveal key) to re-attach on a retry resend */
+    scheduledMeta?: {
+        revealKeyId: string;
+        scheduledTimestamp: number;
+    };
 }
 export interface SessionRecreateHistory {
     [jid: string]: number;
@@ -70,6 +75,10 @@ export declare class MessageRetryManager {
      */
     addRecentMessage(to: string, id: string, message: proto.IMessage, options?: {
         groupStatus?: boolean;
+        scheduledMeta?: {
+            revealKeyId: string;
+            scheduledTimestamp: number;
+        };
     }): void;
     /**
      * Drop a message from the cache, e.g. once it is revoked, so a later retry

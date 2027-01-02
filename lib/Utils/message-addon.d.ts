@@ -1,7 +1,7 @@
 import type Long from 'long';
 import { proto } from 'protococktail';
 import type { LIDMappingStore } from '../Signal/lid-mapping.js';
-import type { WAMessageKey } from '../Types/index.js';
+import type { PollAddOptionMessage, WAMessageKey } from '../Types/index.js';
 import type { ILogger } from './logger.js';
 import { type AddonJidPair } from './message-secret-crypto.js';
 /**
@@ -44,6 +44,8 @@ export type MessageAddonEnvelope = {
     encIv?: Uint8Array | null;
 };
 /** Find the addon in a message, if it has one. Unknown `secretEncType` values return undefined */
+/** Decodes a `pollAddOptionMessage` body (Message field 121) from raw bytes */
+export declare const decodePollAddOptionBody: (bytes: Uint8Array) => PollAddOptionMessage;
 export declare const getMessageAddonEnvelope: (message: proto.IMessage | null | undefined) => MessageAddonEnvelope | undefined;
 export declare const getMessageAddonKind: (message: proto.IMessage | null | undefined) => "pollAddOption" | "pollVote" | "encReaction" | "encComment" | "eventResponse" | "eventEdit" | "messageEdit" | "pollEdit" | undefined;
 /** A messageSecret as stores hand it back: bytes, base64 text, or a JSON-serialised Buffer */

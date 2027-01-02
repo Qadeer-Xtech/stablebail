@@ -149,6 +149,13 @@ export type SocketConfig = {
     callOfferCache?: CacheStore;
     /** cache to track placeholder resends */
     placeholderResendCache?: CacheStore;
+    /**
+     * Cache for scheduled messages waiting to be revealed/posted and orphan
+     * reveal keys (30-day retention by default). Provide a persistent store to
+     * keep pending scheduled messages across restarts. It holds reveal keys,
+     * so keep it private and never log it.
+     */
+    scheduledMessageCache?: CacheStore;
     /** width for link preview images */
     linkPreviewImageThumbnailWidth: number;
     /** Should Baileys ask the phone for full history, will be received async */

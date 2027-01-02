@@ -1,5 +1,26 @@
 # Changelog — @qadeer-xtech/stablebail
 
+## 1.6.3
+- Username identity: get, set, remove and check your username,
+  manage its key, resolve a username to its LID, fetch usernames
+  for contacts, and learn usernames from messages, groups and the
+  blocklist. LID changes emit a contacts.lid-change event.
+- Identity fixes: a LID and a phone number with the same digits
+  are never treated as the same account in message decoding, and
+  onWhatsApp now answers LID inputs instead of skipping them.
+- Polls: quiz polls with a correct answer, image polls, adding an
+  option after posting, anonymous polls, and sending votes.
+- Events: reminders, join links, RSVP responses, editing and
+  cancelling your own events, and keep/unkeep messages.
+- Sticker packs: send and read whole packs (including audio
+  packs) in one message.
+- Channel invite cards and close-friends status audience marking.
+- Scheduled messages: schedule a text or media message for later,
+  cancel it before it posts, and reveal messages scheduled from
+  your phone.
+- Groups: admin reports settings, fetching reports, reporting a
+  message to admins, and suspended-group detection.
+
 ## 1.6.2
 - Security hardening: thumbnails are validated before sending.
   Invalid or oversized thumbnail data is dropped instead of being

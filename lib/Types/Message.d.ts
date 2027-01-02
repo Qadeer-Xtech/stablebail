@@ -75,7 +75,7 @@ export declare enum WAMessageAddressingMode {
     PN = "pn",
     LID = "lid"
 }
-export type MessageWithContextInfo = 'imageMessage' | 'contactMessage' | 'locationMessage' | 'extendedTextMessage' | 'documentMessage' | 'audioMessage' | 'videoMessage' | 'call' | 'contactsArrayMessage' | 'liveLocationMessage' | 'templateMessage' | 'stickerMessage' | 'groupInviteMessage' | 'templateButtonReplyMessage' | 'productMessage' | 'listMessage' | 'orderMessage' | 'listResponseMessage' | 'buttonsMessage' | 'buttonsResponseMessage' | 'interactiveMessage' | 'interactiveResponseMessage' | 'pollCreationMessage' | 'requestPhoneNumberMessage' | 'messageHistoryBundle' | 'eventMessage' | 'newsletterAdminInviteMessage' | 'albumMessage' | 'stickerPackMessage' | 'pollResultSnapshotMessage' | 'messageHistoryNotice';
+export type MessageWithContextInfo = 'imageMessage' | 'contactMessage' | 'locationMessage' | 'extendedTextMessage' | 'documentMessage' | 'audioMessage' | 'videoMessage' | 'call' | 'contactsArrayMessage' | 'liveLocationMessage' | 'templateMessage' | 'stickerMessage' | 'groupInviteMessage' | 'templateButtonReplyMessage' | 'productMessage' | 'listMessage' | 'orderMessage' | 'listResponseMessage' | 'buttonsMessage' | 'buttonsResponseMessage' | 'interactiveMessage' | 'interactiveResponseMessage' | 'pollCreationMessage' | 'requestPhoneNumberMessage' | 'messageHistoryBundle' | 'eventMessage' | 'newsletterAdminInviteMessage' | 'newsletterFollowerInviteMessageV2' | 'albumMessage' | 'stickerPackMessage' | 'pollResultSnapshotMessage' | 'messageHistoryNotice';
 export type DownloadableMessage = {
     mediaKey?: Uint8Array | null;
     directPath?: string | null;
@@ -122,8 +122,16 @@ type WithDimensions = {
 };
 export type PollMessageOptions = {
     name: string;
+    /** How many options people can pick. `0`, the default, means any number. A quiz always uses `1`. */
     selectableCount?: number;
+    /** The options. WhatsApp shows 2 to 12 different ones. `validatePoll` checks a poll against the limits. */
     values: string[];
+    /**
+     * Turns the poll into a quiz: the option that is right, written exactly as in `values`.
+     * People can pick one option, so leave `selectableCount` out or set it to `1`.
+     * WhatsApp offers quizzes in channels.
+     */
+    correctAnswer?: string;
     /**
      * Poll option type. Defaults to text options.
      * `'IMAGE'` makes an image poll: pass `optionImageHashes`, then send each option image
@@ -134,7 +142,57 @@ export type PollMessageOptions = {
     optionImageHashes?: Uint8Array[];
     /** 32 byte message secret to encrypt poll selections */
     messageSecret?: Uint8Array;
+    /** Set to `true` when the poll goes to a community's announcement group. */
     toAnnouncementGroup?: boolean;
+    /**
+     * Let other participants add options to the poll after it is created.
+     * Emits `pollCreationMessageV6` (unless `toAnnouncementGroup` is set).
+     */
+    allowAddOption?: boolean;
+    /**
+     * Hide voter names from poll results.
+     * Emits `pollCreationMessageV6` (unless `toAnnouncementGroup` is set).
+     */
+    hideParticipantName?: boolean;
+};
+/** Something in a poll or event that the WhatsApp apps may not accept. */
+export type ContentProblem = {
+    /** The field with the problem, for example `'name'` or `'values[2]'`. */
+    field: string;
+    /** What is wrong with it. */
+    problem: string;
+};
+/** An option to add to a poll. */
+export type PollAddOptionOptions = {
+    /** Key of the poll creation message the option is added to. */
+    key: WAMessageKey;
+    /** The new option. */
+    optionName: string;
+    /** 32 byte poll message secret; looked up from the stored poll when omitted. */
+    messageSecret?: Uint8Array;
+};
+/** Your vote in a poll. */
+export type PollVoteOptions = {
+    /** Key of the poll creation message. */
+    key: WAMessageKey;
+    /**
+     * Names of the chosen options, exactly as in the poll. This replaces your earlier vote; an empty
+     * array removes it. Image poll options go by the `optionHash` bytes from the poll instead.
+     */
+    selectedOptions: (string | Uint8Array)[];
+    /** 32 byte poll message secret; looked up from the stored poll when omitted. */
+    messageSecret?: Uint8Array;
+};
+/** Your answer to an event invitation. */
+export type EventResponseOptions = {
+    /** Key of the event message. */
+    key: WAMessageKey;
+    /** Whether you are going. */
+    response: 'going' | 'notGoing' | 'maybe';
+    /** People you bring along, for events with `extraGuestsAllowed`. */
+    extraGuestCount?: number;
+    /** 32 byte event message secret; looked up from the stored event when omitted. */
+    messageSecret?: Uint8Array;
 };
 export type EventMessageOptions = {
     name: string;
@@ -143,10 +201,19 @@ export type EventMessageOptions = {
     endDate?: Date;
     location?: WALocationMessage;
     call?: 'audio' | 'video';
+    /** Existing call join link to keep when `call` is not set. */
+    joinLink?: string;
     isCancelled?: boolean;
     isScheduleCall?: boolean;
     extraGuestsAllowed?: boolean;
+    /** Remind guests this many seconds before the event starts. */
+    reminderOffsetSec?: number;
     messageSecret?: Uint8Array<ArrayBufferLike>;
+};
+/** A new version of an event. It replaces all the details, so give the ones you want to keep too. */
+export type EventEditOptions = EventMessageOptions & {
+    /** Key of the event message to edit or cancel. */
+    key: WAMessageKey;
 };
 export type AlbumMessageOptions = {
     /** Number of images expected in the album */
@@ -466,6 +533,71 @@ export type GroupInviteInfo = {
 export type WASendableProduct = Omit<proto.Message.ProductMessage.IProductSnapshot, 'productImage'> & {
     productImage: WAMediaUpload;
 };
+/** One sticker of a {@link StickerPackOptions} */
+export type StickerPackSticker = {
+    /** WebP image, at most 1 MB. Other image formats are converted when `sharp` is installed. */
+    data: WAMediaUpload;
+    /** Emojis the sticker stands for; the pack can carry at most 180 in total. */
+    emojis?: string[];
+    /** What the sticker shows, for screen readers. */
+    accessibilityLabel?: string;
+    /**
+     * Audio to play when the sticker is tapped, at most 256 KB and 10 seconds.
+     * Ogg Opus or MP4/M4A only (not converted). Mixed packs are allowed.
+     */
+    audio?: WAMediaUpload;
+};
+/**
+ * A sticker pack, sent as a `stickerPackMessage` recipients can open and save.
+ * Cannot be sent to channels. With any sticker `audio`, it is wrapped as
+ * `audioStickerPackMessage` and also cannot go to statuses or bots.
+ */
+export type StickerPackOptions = {
+    /** The pack's name. */
+    name: string;
+    /** Who made the pack. */
+    publisher: string;
+    /** Tray icon of the pack; needs `sharp` or `jimp` unless it is already a PNG. */
+    cover: WAMediaUpload;
+    /** 1 to 60 stickers. */
+    stickers: StickerPackSticker[];
+    /** The pack's description. */
+    description?: string;
+    /** Optional caption shown with the pack. */
+    caption?: string;
+    /** Letters, digits, `.`, `_` and `-`; a random ID is used when not set. */
+    packId?: string;
+};
+/**
+ * A channel invite card (`newsletterFollowerInviteMessageV2`, or
+ * `newsletterAdminInviteMessage` when `admin` is set). Fill `name` (and
+ * thumbnail) from the channel's real metadata; the card renders what it is given.
+ */
+export type ChannelInviteOptions = {
+    /** The channel JID (`...@newsletter`). */
+    jid: string;
+    /** The channel's real name. */
+    name: string;
+    /** Text shown with the card. */
+    caption?: string;
+    /** JPEG thumbnail bytes or base64; fetched from the channel picture when omitted. */
+    jpegThumbnail?: Buffer | Uint8Array | string;
+    /** Send an admin invite instead of a follower invite. */
+    admin?: boolean;
+    /** Admin invites only: when the invitation stops working, in Unix seconds. */
+    inviteExpiration?: number;
+};
+/**
+ * Marks a status as shared with a list, such as close friends. Viewers see
+ * the purple ring and the list's name and emoji. Only `statusJidList`
+ * decides who receives the status.
+ */
+export type StatusAudience = {
+    /** List ID, e.g. `'close_friends'`; informational, the mark carries name/emoji. */
+    listId?: string;
+    name?: string;
+    emoji?: string;
+};
 export type AnyRegularMessageContent = (({
     text: string;
     linkPreview?: WAUrlInfo | null;
@@ -513,6 +645,24 @@ export type AnyMessageContent = AnyRegularMessageContent | ({
 } & AssociableMessage) | {
     /** Delete your message or anyone's message in a group (admin required) */
     delete: WAMessageKey;
+} | {
+    /** Add an option to an existing poll (groups only). */
+    addPollOption: PollAddOptionOptions;
+} | {
+    /** Vote in a poll, change your vote or remove it. */
+    pollVote: PollVoteOptions;
+} | {
+    /** Answer an event invitation. */
+    eventResponse: EventResponseOptions;
+} | {
+    /** Edit or cancel an event you created (pass `isCancelled: true` to cancel). */
+    eventEdit: EventEditOptions;
+} | {
+    /** Keep a message in a chat with disappearing messages. */
+    keep: WAMessageKey;
+} | {
+    /** Undo `keep`, so the message disappears again. */
+    unkeep: WAMessageKey;
 } | {
     disappearingMessagesInChat: boolean | number;
 } | {
@@ -639,6 +789,17 @@ export type MiscMessageGenerationOptions = MinimalRelayOptions & {
      * also gets a mention notice. Include the people who should see the status in `statusJidList`.
      */
     statusMentions?: string[];
+    /**
+     * Marks a status sent to `status@broadcast` as shared with a list, such as
+     * close friends. Only `statusJidList` decides who gets the status.
+     */
+    statusAudience?: StatusAudience;
+    /**
+     * Schedule the message to be posted at this time (a `Date` or unix seconds)
+     * instead of now. Only text, or one image or video that is not view once,
+     * in individual chats and groups. Cancel with `sock.unscheduleMessage()`.
+     */
+    scheduledTimestamp?: Date | number;
 };
 export type MessageGenerationOptionsFromContent = MiscMessageGenerationOptions & {
     userJid: string;
@@ -678,6 +839,8 @@ export type MessageContentGenerationOptions = MediaGenerationOptions & {
         startTime: number;
     }) => Promise<string | undefined>;
     jid?: string;
+    /** close-friends / custom-list mark for a status@broadcast post */
+    statusAudience?: StatusAudience;
 };
 export type MessageGenerationOptions = MessageContentGenerationOptions & MessageGenerationOptionsFromContent;
 /**

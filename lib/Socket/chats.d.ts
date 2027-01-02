@@ -1,12 +1,35 @@
 import { Boom } from '@hapi/boom';
 import { proto } from 'protococktail';
-import type { BotListInfo, BusinessAgent, CacheStore, ChatModification, MessageUpsertType, SocketConfig, WABusinessProfile, WAMediaUpload, WAMessage, WAPatchCreate, WAPresence, WAPrivacyCallValue, WAPrivacyGroupAddValue, WAPrivacyMessagesValue, WAPrivacyOnlineValue, WAPrivacyValue, WAReadReceiptsValue } from '../Types/index.js';
+import type { BotListInfo, BusinessAgent, CacheStore, ChatModification, MessageUpsertType, SocketConfig, WABusinessProfile, WAMediaUpload, WAMessage, WAPatchCreate, WAPresence, WAPrivacyCallValue, WAPrivacyGroupAddValue, WAPrivacyMessagesValue, WAPrivacyOnlineValue, ResolvedUsername, UsernameAvailability, UsernameInfo, UsernameUpdate, WAPrivacyValue, WAReadReceiptsValue } from '../Types/index.js';
 import type { QuickReplyAction } from '../Types/Bussines.js';
 import type { LabelActionBody } from '../Types/Label.js';
 import { MessageSecretStore } from '../Utils/message-secret-store.js';
 import { type BinaryNode } from '../WABinary/index.js';
 import { USyncQuery } from '../WAUSync/index.js';
 export declare const buildProfilePictureQueryContent: (type: "preview" | "image", tcTokenContent?: BinaryNode[]) => BinaryNode[];
+/** Username helpers for one socket; split out so tests can stub the transport. @internal */
+export declare const makeUsernameHelpers: (deps: {
+    ev: { emit: (event: string, arg: any) => boolean };
+    authState: { creds: import("../index.js").AuthenticationCreds };
+    query: (node: BinaryNode, timeoutMs?: number) => Promise<any>;
+    generateMessageTag: () => string;
+    executeUSyncQuery: (usyncQuery: USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
+    shouldIgnoreJid?: (jid: string) => boolean;
+    executeWMexQuery?: (variables: any, queryId: string, dataPath: string, query: any, generateMessageTag: any) => Promise<any>;
+}) => {
+    getUsername: () => Promise<UsernameInfo>;
+    setUsername: (username: string) => Promise<void>;
+    removeUsername: () => Promise<void>;
+    checkUsernameAvailability: (username: string) => Promise<UsernameAvailability>;
+    setUsernameKey: (key: string) => Promise<void>;
+    removeUsernameKey: () => Promise<void>;
+    resolveUsername: (username: string, options?: { key?: string }) => Promise<ResolvedUsername>;
+    fetchUsernames: (...jids: string[]) => Promise<{ id: string; username: string | null }[]>;
+    learnUsernames: (updates: (UsernameUpdate & { timestamp?: number })[], timestamp?: number | string, explicit?: boolean) => void;
+    getKnownUsername: (jid: string) => string | undefined;
+    applySyncedOwnUsername: (username: string | null, timestamp?: number | string) => Promise<void>;
+    endUsernames: () => void;
+};
 export declare const makeChatsSocket: (config: SocketConfig) => {
     serverProps: {
         /** AB prop 10518: gate tctoken on 1:1 messages. Default true (safe: avoids 463). */
@@ -46,6 +69,17 @@ export declare const makeChatsSocket: (config: SocketConfig) => {
     removeProfilePicture: (jid: string) => Promise<void>;
     updateProfileStatus: (status: string) => Promise<void>;
     updateProfileName: (name: string) => Promise<void>;
+    getUsername: () => Promise<UsernameInfo>;
+    setUsername: (username: string) => Promise<void>;
+    removeUsername: () => Promise<void>;
+    checkUsernameAvailability: (username: string) => Promise<UsernameAvailability>;
+    setUsernameKey: (key: string) => Promise<void>;
+    removeUsernameKey: () => Promise<void>;
+    resolveUsername: (username: string, options?: { key?: string }) => Promise<ResolvedUsername>;
+    fetchUsernames: (...jids: string[]) => Promise<{ id: string; username: string | null }[]>;
+    learnUsernames: (updates: (UsernameUpdate & { timestamp?: number })[], timestamp?: number | string, explicit?: boolean) => void;
+    getKnownUsername: (jid: string) => string | undefined;
+    applySyncedOwnUsername: (username: string | null, timestamp?: number | string) => Promise<void>;
     updateBlockStatus: (jid: string, action: "block" | "unblock") => Promise<void>;
     updateDisableLinkPreviewsPrivacy: (isPreviewsDisabled: boolean) => Promise<void>;
     updateCallPrivacy: (value: WAPrivacyCallValue) => Promise<void>;

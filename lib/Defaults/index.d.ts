@@ -61,6 +61,8 @@ export declare const MEDIA_HKDF_KEY_MAPPING: {
     'biz-cover-photo': string;
     /** group message history bundle; its HKDF info is this exact string, see MEDIA_HKDF_INFO_OVERRIDES */
     'group-history': string;
+    'sticker-pack': string;
+    'thumbnail-sticker-pack': string;
 };
 /**
  * Media types whose HKDF info is not of the form `WhatsApp <name> Keys`.

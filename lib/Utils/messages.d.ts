@@ -1,6 +1,6 @@
 import { proto } from 'protococktail';
 import { type Transform } from 'stream';
-import type { AnyMediaMessageContent, AnyMessageContent, MessageContentGenerationOptions, MessageGenerationOptions, MessageGenerationOptionsFromContent, MessageUserReceipt, WAMessage, WAMessageContent, WAMessageKey } from '../Types/index.js';
+import type { AnyMediaMessageContent, AnyMessageContent, MessageContentGenerationOptions, MessageGenerationOptions, MessageGenerationOptionsFromContent, MessageUserReceipt, PollAddOptionMessage, WAMessage, WAMessageContent, WAMessageKey } from '../Types/index.js';
 import type { ILogger } from './logger.js';
 import { type MediaDownloadOptions } from './messages-media.js';
 type ExtractByKey<T, K extends PropertyKey> = T extends Record<K, any> ? T : never;
@@ -45,6 +45,20 @@ export declare const getDevice: (id: string) => "web" | "unknown" | "android" | 
 export declare const updateMessageWithReceipt: (msg: Pick<WAMessage, "userReceipt">, receipt: MessageUserReceipt) => void;
 /** Update the message with a new reaction */
 export declare const updateMessageWithReaction: (msg: Pick<WAMessage, "reactions">, reaction: proto.IReaction) => void;
+/**
+ * Finds the poll in a message, in any of WhatsApp's poll versions.
+ *
+ * @param message - the content
+ * @returns the poll, or `undefined` if there is none
+ */
+export declare const getPollCreationMessage: (message: proto.IMessage | null | undefined) => proto.Message.IPollCreationMessage | undefined;
+/**
+ * Adds an option to a stored poll, unless it is already there. Changes the message itself.
+ *
+ * @param msg - the poll message
+ * @param update - the new option
+ */
+export declare const updateMessageWithPollAddOption: (msg: Pick<WAMessage, "message">, update: PollAddOptionMessage) => void;
 /** Update the message with a new poll update */
 export declare const updateMessageWithPollUpdate: (msg: Pick<WAMessage, "pollUpdates">, update: proto.IPollUpdate) => void;
 /** Update the message with a new event response */
@@ -59,7 +73,7 @@ type VoteAggregation = {
  * @param meId your jid
  * @returns A list of options & their voters
  */
-export declare function getAggregateVotesInPollMessage({ message, pollUpdates }: Pick<WAMessage, 'pollUpdates' | 'message'>, meId?: string): VoteAggregation[];
+export declare function getAggregateVotesInPollMessage({ message, pollUpdates }: Pick<WAMessage, 'pollUpdates' | 'message'>, meId?: string, addedOptionNames?: string[]): VoteAggregation[];
 type ResponseAggregation = {
     response: string;
     responders: string[];

@@ -42,6 +42,10 @@ export interface GroupMetadata {
     restrict?: boolean;
     /** is set when the group only allows admins to write messages */
     announce?: boolean;
+    /** members may report messages to the group admins */
+    allowAdminReports?: boolean;
+    /** the group is suspended by WhatsApp */
+    suspended?: boolean;
     /** is set when the group also allows members to add participants */
     memberAddMode?: boolean;
     /** Request approval to join the group */
@@ -68,6 +72,14 @@ export type GroupCreateOptions = {
      * WA Web always sends it and defaults to `all_member_share`; Baileys only sends it when set.
      */
     memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share';
+};
+/** A message a member reported to the group admins (`groupFetchAdminReports`) */
+export type GroupAdminReport = {
+    messageId: string;
+    reporters: {
+        jid: string;
+        timestamp: number;
+    }[];
 };
 export interface WAGroupCreateResponse {
     status: number;

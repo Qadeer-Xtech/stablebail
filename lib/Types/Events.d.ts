@@ -4,7 +4,7 @@ import type { AuthenticationCreds, LIDMapping } from './Auth.js';
 import type { BusinessAgentUpdate, ChatAssignmentUpdate } from './BusinessAgent.js';
 import type { WACallEvent } from './Call.js';
 import type { Chat, ChatUpdate, PresenceData } from './Chat.js';
-import type { Contact } from './Contact.js';
+import type { Contact, ContactLidChange } from './Contact.js';
 import type { GroupMetadata, GroupParticipant, ParticipantAction, RequestJoinAction, RequestJoinMethod } from './GroupMetadata.js';
 import type { Label } from './Label.js';
 import type { LabelAssociation } from './LabelAssociation.js';
@@ -60,6 +60,11 @@ export type BaileysEventMap = BusinessEventMap & {
     };
     'contacts.upsert': Contact[];
     'contacts.update': Partial<Contact>[];
+    /**
+     * A contact got a new LID. WhatsApp doesn't say the phone number stayed the
+     * same, so nothing (sessions, mappings) is moved over by itself.
+     */
+    'contacts.lid-change': ContactLidChange;
     'messages.delete': {
         keys: WAMessageKey[];
     } | {
@@ -111,6 +116,11 @@ export type BaileysEventMap = BusinessEventMap & {
         participantPn?: string;
         action: RequestJoinAction;
         method: RequestJoinMethod;
+    };
+    /** A member reported a message to the group admins; fetch them with `groupFetchAdminReports` */
+    'group.admin-report': {
+        id: string;
+        timestamp: number;
     };
     'group.member-tag.update': {
         groupId: string;

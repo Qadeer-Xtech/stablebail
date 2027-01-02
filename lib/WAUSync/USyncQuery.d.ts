@@ -4,6 +4,8 @@ import { USyncUser } from './USyncUser.js';
 export type USyncQueryResultList = {
     [protocol: string]: unknown;
     id: string;
+    /** phone-number JID, when the reply carries `pn_jid` (e.g. LID lookups) */
+    pn?: string;
 };
 export type USyncQueryResult = {
     list: USyncQueryResultList[];

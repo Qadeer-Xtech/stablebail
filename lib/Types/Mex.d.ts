@@ -45,7 +45,15 @@ export declare enum QueryIds {
     /** WAWebBizCatalogManagementEditProductMutation, sent to Facebook's GraphQL API */
     CATALOG_EDIT_PRODUCT = "9889773371084956",
     /** WAWebBizCatalogManagementDeleteProductMutation, sent to Facebook's GraphQL API */
-    CATALOG_DELETE_PRODUCT = "9376108569185474"
+    CATALOG_DELETE_PRODUCT = "9376108569185474",
+    /** Read your own username, its state and its username key */
+    USERNAME_GET = "25347099718279209",
+    /** Set, change or remove your own username */
+    USERNAME_SET = "25757341163897635",
+    /** Check whether a username can be taken */
+    USERNAME_CHECK = "26122779627399568",
+    /** Set or remove your username key (PIN) */
+    USERNAME_KEY_SET = "9749436995157074"
 }
 export type NewsletterUpdate = {
     name?: string;

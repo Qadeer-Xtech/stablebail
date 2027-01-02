@@ -1,6 +1,6 @@
 import { Boom } from '@hapi/boom';
 import { proto } from 'protococktail';
-import type { GroupCreateOptions, GroupMetadata, ParticipantAction, SocketConfig, WAMessageKey } from '../Types/index.js';
+import type { GroupAdminReport, GroupCreateOptions, GroupMetadata, ParticipantAction, SocketConfig, WAMessageKey } from '../Types/index.js';
 import { type BinaryNode } from '../WABinary/index.js';
 export declare const makeGroupsSocket: (config: SocketConfig) => {
     groupMetadata: (jid: string) => Promise<GroupMetadata>;
@@ -41,6 +41,12 @@ export declare const makeGroupsSocket: (config: SocketConfig) => {
     groupToggleEphemeral: (jid: string, ephemeralExpiration: number) => Promise<void>;
     groupSettingUpdate: (jid: string, setting: "announcement" | "not_announcement" | "locked" | "unlocked") => Promise<void>;
     groupMemberAddMode: (jid: string, mode: "admin_add" | "all_member_add") => Promise<void>;
+    /** Lets members report messages to the group admins, or turns that off. */
+    groupAllowAdminReports: (jid: string, allow: boolean) => Promise<void>;
+    /** Fetches the messages members reported to the group admins. */
+    groupFetchAdminReports: (jid: string) => Promise<GroupAdminReport[]>;
+    /** Reports a group message to the group admins. */
+    groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
     /**
      * Sets who may send the recent message history to new members.
      * WA Web changes this with the MEX mutation WAWebMexUpdateGroupPropertyJobMutation.
@@ -170,4 +176,6 @@ export declare const makeGroupsSocket: (config: SocketConfig) => {
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 };
 export declare const extractGroupMetadata: (result: BinaryNode) => GroupMetadata;
+/** Parses the `<reports>` answer of `groupFetchAdminReports` */
+export declare const extractGroupAdminReports: (result: BinaryNode) => GroupAdminReport[];
 export type GroupsSocket = ReturnType<typeof makeGroupsSocket>;

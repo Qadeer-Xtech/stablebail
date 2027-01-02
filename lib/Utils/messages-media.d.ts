@@ -97,6 +97,8 @@ type EncryptedStreamOptions = {
     saveOriginalFileIfRequired?: boolean;
     logger?: ILogger;
     opts?: RequestInit;
+    /** reuse an existing media key (sticker pack thumbnail shares the pack key) */
+    mediaKey?: Uint8Array;
 };
 export declare const encryptedStream: (media: WAMediaUpload, mediaType: MediaType, { logger, saveOriginalFileIfRequired, opts }?: EncryptedStreamOptions) => Promise<{
     mediaKey: NonSharedBuffer;

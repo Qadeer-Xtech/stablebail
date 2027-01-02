@@ -9,7 +9,7 @@ export interface Contact {
     name?: string;
     /** name of the contact, the contact has set on their own on WA */
     notify?: string;
-    /** username associated with this contact, when provided by WA */
+    /** username associated with this contact, when provided by WA; `undefined` in a `contacts.update` means it was removed */
     username?: string;
     /** I have no idea */
     verifiedName?: string;
@@ -23,3 +23,10 @@ export interface Contact {
     imgUrl?: string | null;
     status?: string;
 }
+/** Someone got a new LID. */
+export type ContactLidChange = {
+    /** The LID they had. */
+    oldLid: string;
+    /** The LID they have now. */
+    newLid: string;
+};

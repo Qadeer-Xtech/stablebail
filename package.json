@@ -1,7 +1,7 @@
 {
   "name": "@qadeer-xtech/stablebail",
   "type": "module",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "Stable Baileys fork by Team Qadeer \u2014 official Baileys 7.2.3 base with buttons, carousel, legacy buttons, chat themes, wallpaper, newsletter extras, LID tools and resumable media downloads",
   "keywords": [
     "whatsapp",
@@ -28,7 +28,7 @@
   ],
   "scripts": {
     "preinstall": "node ./engine-requirements.js",
-    "test": "node --test test/security-fixes.test.js"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@cacheable/node-cache": "1.7.6",

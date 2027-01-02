@@ -214,6 +214,10 @@ export declare const makeMessagesSocket: (config: SocketConfig, pendingMessageAc
     sendStatusMention: (jidList: string[], content: AnyMessageContent, options?: MiscMessageGenerationOptions & { delayMs?: number }) => Promise<WAMessage>;
     updateMediaMessage: (message: WAMessage) => Promise<WAMessage>;
     sendMessage: (jid: string, content: AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    /** Cancels a message scheduled with this socket (see `scheduledTimestamp`). Boom 404 if unknown/already posted. */
+    unscheduleMessage: (jid: string, key: WAMessageKey) => Promise<void>;
+    /** Scheduled messages waiting to be revealed or posted. */
+    scheduledMessageCache: import("../index.js").CacheStore;
     newsletterCreate: (name: string, description?: string) => Promise<import("../index.js").NewsletterMetadata>;
     newsletterUpdate: (jid: string, updates: import("../index.js").NewsletterUpdate) => Promise<unknown>;
     newsletterSubscribers: (jid: string) => Promise<{

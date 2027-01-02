@@ -10,6 +10,16 @@ import { WebSocketClient } from './Client/index.js';
  * - listen to messages and emit events
  * - query phone connection
  */
+/** `onWhatsApp` for one socket, split out so tests can stub the USync transport. @internal */
+export declare const makeOnWhatsApp: (deps: {
+    executeUSyncQuery: (usyncQuery: USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
+    logger?: { warn: (...args: any[]) => void };
+    lidMapping: any;
+}) => (...phoneNumber: string[]) => Promise<{
+    jid: string;
+    exists: boolean;
+    lid?: string;
+}[] | undefined>;
 export declare const makeSocket: (config: SocketConfig) => {
     type: "md";
     ws: WebSocketClient;
