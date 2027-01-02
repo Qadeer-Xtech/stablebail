@@ -1,5 +1,15 @@
 # Changelog — @qadeer-xtech/stablebail
 
+## 1.6.2
+- Security hardening: thumbnails are validated before sending.
+  Invalid or oversized thumbnail data is dropped instead of being
+  passed through unchecked, so it cannot leak unrelated data into
+  an outgoing message.
+- WebSocket dependency updated to a fixed release.
+- Session recovery: a MAC failure on a retry now recreates the
+  session immediately instead of waiting for later retries, so
+  stuck decrypts heal faster after a restart.
+
 ## 1.6.1
 - Security hardening: message retry resends now go only to the
   intended recipients of group, status and reaction messages.

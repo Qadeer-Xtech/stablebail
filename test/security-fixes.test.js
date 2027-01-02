@@ -63,3 +63,40 @@ test('retry recipient guard and ffmpeg restrictions are present in lib', () => {
     assert.match(media, /FFMPEG_THUMB_TIMEOUT_MS = 60000/);
     assert.ok(!processMessage.includes('histNotification,\n'));
 });
+
+import { decodeBase64Strict, sanitizeThumbnail, sanitizeMessageThumbnails, MAX_THUMBNAIL_BYTES } from '../lib/Utils/safe-thumbnail.js';
+import { MessageRetryManager } from '../lib/Utils/message-retry-manager.js';
+
+test('invalid or oversized thumbnail base64 is dropped, valid is kept', () => {
+    const good = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    assert.deepEqual(sanitizeThumbnail(good.toString('base64')), good);
+    assert.deepEqual(sanitizeThumbnail(good), good);
+    assert.equal(sanitizeThumbnail('!!!not-base64!!!'), undefined);
+    assert.equal(sanitizeThumbnail('a'), undefined);
+    assert.equal(sanitizeThumbnail(''), undefined);
+    assert.equal(sanitizeThumbnail(Buffer.alloc(MAX_THUMBNAIL_BYTES + 1)), undefined);
+    assert.equal(sanitizeThumbnail(Buffer.alloc(MAX_THUMBNAIL_BYTES + 1).toString('base64')), undefined);
+    assert.equal(decodeBase64Strict(Buffer.alloc(32, 7).toString('base64'), 32)?.length, 32);
+    assert.equal(decodeBase64Strict('%%%', 32), undefined);
+    const msg = { imageMessage: { jpegThumbnail: '%%%bad%%%' }, nested: { jpegThumbnail: good.toString('base64') } };
+    sanitizeMessageThumbnails(msg);
+    assert.equal('jpegThumbnail' in msg.imageMessage, false);
+    assert.deepEqual(msg.nested.jpegThumbnail, good);
+});
+
+test('MAC error recreates session immediately, other codes do not', () => {
+    const logger = { warn: () => {}, debug: () => {}, info: () => {}, error: () => {} };
+    const mgr = new MessageRetryManager(logger);
+    assert.equal(mgr.isMacError(7), true);
+    assert.equal(mgr.isMacError(4), true);
+    assert.equal(mgr.isMacError(1), false);
+    assert.equal(mgr.parseRetryErrorCode('7'), 7);
+    assert.equal(mgr.parseRetryErrorCode(''), undefined);
+    assert.equal(mgr.parseRetryErrorCode('junk'), undefined);
+    const mac = mgr.shouldRecreateSession('jid-mac', true, 7);
+    assert.equal(mac.recreate, true);
+    const recv = readFileSync(new URL('../lib/Socket/messages-recv.js', import.meta.url), 'utf8');
+    assert.match(recv, /shouldRecreateSession\(retrySessionKey, hasSession\.exists, retryReason\)/);
+    assert.match(recv, /shouldRecreateSession\(retrySessionKey, hasSession\.exists, retryErrorCode\)/);
+    assert.match(recv, /parseRetryErrorCode\(retryNode\.attrs\.error\)/);
+});
